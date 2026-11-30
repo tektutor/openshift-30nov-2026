@@ -63,5 +63,7 @@
   and manage Images and Container with ease
 - examples
   - Docker
+    - depends on ContainerD which in-turn depends on runC Container Runtime
   - Podman
+    - depends on CRI-O Container Runtime
 </pre>
