@@ -201,3 +201,4 @@ docker ps -a
 docker start jegan-ubuntu1
 docker ps
 ```
+<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/a4873c73-a86d-40d5-b14a-61603abe0df3" />
