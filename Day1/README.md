@@ -63,7 +63,19 @@
   and manage Images and Container with ease
 - examples
   - Docker
-    - depends on ContainerD which in-turn depends on runC Container Runtime
+    - depends on Containerd which in-turn depends on runC Container Runtime
+    - is an interface developed by Docker team to interact with runC
   - Podman
     - depends on CRI-O Container Runtime
+</pre>
+
+## Info - Docker Overview
+<pre>
+- is developed in Golang by an organization called Docker Inc
+- comes in 2 flavors
+  1. Docker Community Edition - Docker CE ( opensource )
+  2. Docker Enterprise Edition - Docker EE ( requires license )
+- Docker follows client/server architecture
+  - docker - client tool
+  - dockerd - is the server tool that runs as a service in the background
 </pre>
