@@ -25,6 +25,9 @@
 - each Guest OS that runs within the VM, has its own dedicated OS Kernel
 </pre>
 
+## Info - Hypervisor High-Level Architecture
+![hypervisor](HypervisorHighLevelArchitecture.png)
+
 ## Info - Containerization Overview
 <pre>
 - is an application virtualization technology
@@ -96,3 +99,6 @@
 - each container also gets a port range of 0-65535
 - each container also gets a file system like any Operating System
 </pre>
+
+## Info - Docker High-Level Architecture
+!(docker)(DockerHighLevelArchitecture.png)
