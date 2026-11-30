@@ -168,3 +168,10 @@ docker pull tektutor/spring-ms:1.0
 docker images
 ```
 <img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/43258541-8eed-42b5-9d09-37c9e2f6a6fa" />
+
+## Lab - Creating a container and running it in the background
+```
+docker run -dit --name jegan-ubuntu1 --hostname jegan-ubuntu1 ubuntu:latest /bin/bash
+docker ps
+```
+<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/3275f1bc-a653-4b2b-9e35-1274e091b94a" />
