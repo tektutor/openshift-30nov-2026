@@ -232,3 +232,18 @@ podman images
 podman run -dit --name c1 --hostname c1 docker.io/nginx:latest /bin/bash
 podman ps
 ```
+
+## Lab - Getting inside container shell
+```
+# Getting inside a running container and opening a shell
+docker exec -it c1 /bin/bash
+hostname -i
+exit
+```
+
+## Lab - Finding IP address of a container
+```
+
+docker inspect c2
+docker inspect -f {{.Networkings.}} c2
+```
