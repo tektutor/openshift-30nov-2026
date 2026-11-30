@@ -79,3 +79,20 @@
   - docker - client tool
   - dockerd - is the server tool that runs as a service in the background
 </pre>
+
+## Info - Docker Image
+<pre>
+- is a blueprint/template of a Containers
+- all the tools required on the containers can be packaged as a Docker Image
+- Container instances are created using the Docker Image
+- Docker Image => has one application and all its dependencies ( libraries, etc., )
+- Docker Images are conservatively built, hence don't expect all the Linux tools to be pre-installed
+</pre>
+
+## Info - Docker Container
+<pre>
+- is an instance of Docker Image
+- each container gets one or more Network Card(s) and one or IP addresses ( Private IP )
+- each container also gets a port range of 0-65535
+- each container also gets a file system like any Operating System
+</pre>
