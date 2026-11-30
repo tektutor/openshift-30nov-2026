@@ -210,3 +210,10 @@ docker ps -a
 docker start jegan-ubuntu1 jegan-ubuntu2
 ```
 <img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/2b89a17d-aa4c-4d8b-b1d8-9f4818327018" />
+
+## Lab - Finding docker image details
+```
+docker images | grep ubuntu
+docker image inspect ubuntu:24.04
+```
+<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/81f99e8f-7eb2-4e75-a07e-f2dc5185c10b" />
