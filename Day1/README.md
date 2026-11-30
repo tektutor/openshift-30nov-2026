@@ -339,4 +339,11 @@ We can test the load balancer setup from the firefox web browser on your lab mac
 ```
 http://localhost:8001
 ```
+
+Checking loadbalancer container logs
+```
+docker logs jegan-lb
+```
 <img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/a62ec96c-06ca-4250-be89-d99b82bcb712" />
+<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/04828987-0ad7-487e-9879-e8f2901dbe07" />
+<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/84c16250-af9e-4609-8241-d21d79f51caf" />
