@@ -153,3 +153,9 @@ newgrp docker
 id
 docker info
 ```
+
+## Lab - Listing docker images in the local docker registry
+```
+docker images
+```
+<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/c2a2fca8-db85-4e66-9ff3-185761808c62" />
