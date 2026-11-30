@@ -86,7 +86,8 @@
 ## Info - Docker Image
 <pre>
 - is a blueprint/template of a Containers
-- all the tools required on the containers can be packaged as a Docker Image
+- all the tools required on the
+Install Docker containers can be packaged as a Docker Image
 - Container instances are created using the Docker Image
 - Docker Image => has one application and all its dependencies ( libraries, etc., )
 - Docker Images are conservatively built, hence don't expect all the Linux tools to be pre-installed
@@ -102,3 +103,36 @@
 
 ## Info - Docker High-Level Architecture
 ![docker](DockerHighLevelArchitecture.png)
+
+## Info - Installing Docker CE in Ubuntu
+```
+# Add Docker's official GPG key:
+sudo apt update
+sudo apt install ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+# Add the repository to Apt sources:
+sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/debian
+Suites: $(. /etc/os-release && echo "$VERSION_CODENAME")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+
+sudo apt update
+
+sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin -y
+
+sudo systemctl enable docker
+sudo systemctl start docker
+
+sudo usermod -aG docker $USER
+newgrp docker
+docker --version
+docker info
+docker images
+```
