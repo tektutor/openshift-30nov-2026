@@ -272,3 +272,71 @@ docker ps
 ```
 
 <img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/7764c310-cbb1-4593-8843-d1f680f8a1a0" />
+
+## Lab - Setting up a Load Balancer with nginx docker image
+Let's create 3 web server containers, replace 'jegan' with your name
+```
+docker run -d --name jegan-web1 --hostname jegan-web1 nginx:latest
+docker run -d --name jegan-web2 --hostname jegan-web2 nginx:latest
+docker run -d --name jegan-web3 --hostname jegan-web3 nginx:latest
+```
+
+Let's create a load-balancer container, replace 8001 with some available port your the ubuntu server
+```
+docker run -d --name jegan-lb --hostname jegan-lb -p 8001:80 nginx:latest
+```
+
+List and see if all 4 containers are running
+```
+docker ps | grep jegan
+```
+
+Now, find the nginx.conf in the lb container
+```
+docker exec -it jegan-lb /bin/bash
+cd /etc/nginx
+cat nginx.conf
+
+exit
+```
+
+Find the IP addresses of your web server containers
+```
+docker inspect jegan-web1 | grep IPA
+docker inspect jegan-web2 | grep IPA
+docker inspect jegan-web3 | grep IPA
+```
+
+Copy the nginx.conf from the lb container to the local machine to configure it to work like a LoadBalancer
+```
+cd ~
+docker cp jegan-lb:/etc/nginx/nginx.conf .
+cat nginx.conf
+```
+Kindly update the nginx.conf file with your jegan-web1, jegan-web2 and jegan-web3 container IPs as shown below
+<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/ce48ae22-e115-444b-bac8-ba98060343c0" />
+
+To apply the config changes on the loadbalancer container, we need to restart it
+```
+docker restart jegan-lb
+docker ps
+```
+
+Let's customize the web server html pages to identify which web server responded to us
+```
+cd ~
+echo "Server 1" > index.html
+docker cp index.html jegan-web1:/usr/share/nginx/html/index.html
+
+echo "Server 2" > index.html
+docker cp index.html jegan-web1:/usr/share/nginx/html/index.html
+
+echo "Server 3" > index.html
+docker cp index.html jegan-web1:/usr/share/nginx/html/index.html
+```
+
+We can test the load balancer setup from the firefox web browser on your lab machine
+```
+http://localhost:8001
+```
+<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/a62ec96c-06ca-4250-be89-d99b82bcb712" />
