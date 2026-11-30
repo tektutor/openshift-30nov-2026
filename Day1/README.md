@@ -256,3 +256,19 @@ docker rename c2 jegan-ubuntu2
 docker ps 
 ```
 <img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/45713ea4-ab87-4eda-94fd-651871ae5da7" />
+
+
+## Lab - Deleting containers
+```
+# Deleting container gracefully
+docker ps
+docker stop jegan-ubuntu1
+docker rm jegan-ubuntu1
+
+# Deleting container forcibly
+docker rm -f jegan-ubuntu2
+
+docker ps
+```
+
+<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/7764c310-cbb1-4593-8843-d1f680f8a1a0" />
