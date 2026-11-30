@@ -148,6 +148,8 @@ docker info
 
 Troubleshooting permission denied error
 ```
+id
 newgrp docker
+id
 docker info
 ```
