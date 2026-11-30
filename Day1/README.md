@@ -202,3 +202,11 @@ docker start jegan-ubuntu1
 docker ps
 ```
 <img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/a4873c73-a86d-40d5-b14a-61603abe0df3" />
+
+## Lab - Stopping and Starting multiple containers with a single command
+```
+docker stop jegan-ubuntu1 jegan-ubuntu2
+docker ps -a
+docker start jegan-ubuntu1 jegan-ubuntu2
+```
+<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/2b89a17d-aa4c-4d8b-b1d8-9f4818327018" />
