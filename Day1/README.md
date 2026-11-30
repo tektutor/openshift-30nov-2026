@@ -145,3 +145,9 @@ docker info
 
 <img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/aafc9fba-b98f-4bc4-9fdd-ea6ea2004726" />
 <img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/c53e34b2-35b8-4fdd-8f22-e9be5d5976ff" />
+
+Troubleshooting permission denied error
+```
+newgrp docker
+docker info
+```
