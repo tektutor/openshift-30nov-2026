@@ -159,3 +159,11 @@ docker info
 docker images
 ```
 <img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/c2a2fca8-db85-4e66-9ff3-185761808c62" />
+
+
+## Lab - Downloading docker image from Docker Hub Remote Registry to your Docker Local Registry
+```
+docker images
+docker pull tektutor/spring-ms:1.0
+docker images
+```
