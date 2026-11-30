@@ -1,0 +1,1000 @@
+ 1086  ls
+ 1087  md5sum ~/Downloads/istio-labkit-v46*.tar.gz
+ 1088  cat VERSION
+ 1089  ls diag-ocp.sh reset-ocp.sh
+ 1090  ./diag-ocp.sh
+ 1091  ./reset-ocp.sh
+ 1092  oc exec -n shop deploy/curl -c curl -- curl -s http://reviews.bookinfo:9080/reviews/0
+ 1093  ./run-labs.py 16-26 --track ocp
+ 1094  ./run-labs.py 16 --track ocp
+ 1095  ./run-labs.py 22 --track ocp --from 22.2
+ 1096  ./run-labs.py 26 --track ocp
+ 1097  ./reset-ocp.sh
+ 1098  ./run-labs.py 16 --track ocp
+ 1099  ./run-labs.py 22 --track ocp --from 22.2
+ 1100  ./run-labs.py 26 --track ocp
+ 1101  at VERSION
+ 1102  ./reset-ocp.sh
+ 1103  ./run-labs.py 15 --track ocp
+ 1104  ./run-labs.py 18 --track ocp
+ 1105  ./run-labs.py 27-34 --track ocp
+ 1106  clear
+ 1107  [200~at VERSION
+ 1108  ./reset-ocp.sh
+ 1109  clear
+ 1110  cat VERSION
+ 1111  ./reset-ocp.sh
+ 1112  ./run-labs.py 15 --track ocp
+ 1113  ./run-labs.py 18 --track ocp
+ 1114  ./run-labs.py 27-34 --track ocp
+ 1115  ./reset-ocp.sh
+ 1116  ./run-labs.py 27 --track ocp --from 27.1
+ 1117  ./run-labs.py 28 --track ocp
+ 1118  ./run-labs.py 33 --track ocp
+ 1119  cd ../..
+ 1120  cd istio-labkit-v50/
+ 1121  cd istio-labkit/
+ 1122  ls
+ 1123  ./reset-ocp.sh
+ 1124  ./run-labs.py 27 --track ocp --from 27.1
+ 1125  ./run-labs.py 28 --track ocp
+ 1126  ./run-labs.py 35-39 --track ocp
+ 1127  ./reset-ocp.sh
+ 1128  ./run-labs.py 28 --track ocp --from 28.2
+ 1129  ./run-labs.py 35-39 --track ocp
+ 1130  cat VERSION
+ 1131  ./run-labs.py 28 --track ocp --from 28.2
+ 1132  ./reset-ocp.sh
+ 1133  ./run-labs.py 35-39 --track ocp
+ 1134  oc get ds,deploy -n istio-system
+ 1135  oc get ds -A | grep -E 'NAME|ztunnel|istio-cni'
+ 1136  oc get events -n istio-system --field-selector reason=FailedCreate | tail -5
+ 1137  oc delete ds ztunnel -n istio-system
+ 1138  oc delete ds istio-cni-node -n istio-system --ignore-not-found
+ 1139  cat VERSION
+ 1140  ./run-labs.py 28 --track ocp --from 28.2
+ 1141  cat VERSION
+ 1142  ./reset-ocp.sh
+ 1143  ./run-labs.py 35-39 --track ocp
+ 1144  ./run-labs.py 28 --track ocp --from 28.2
+ 1145  cat VERSION
+ 1146  ./reset-ocp.sh
+ 1147  ./run-labs.py 28 --track ocp --from 28.2
+ 1148  ./run-labs.py 35-39 --track ocp
+ 1149  curl -skv -m 10 --resolve shop.tektutor.test:443:$(crc ip) https://shop.tektutor.test/api/cart/asha 2>&1 | tail -20
+ 1150  cat VERSION
+ 1151  ./run-labs.py 42 --track ocp
+ 1152  ./run-labs.py 45-48 --track ocp
+ 1153  ./run-labs.py 43 --track ocp
+ 1154  oc delete istiorevisiontag default --ignore-not-found
+ 1155  oc apply -f ch13/ocp/istiocni-ambient.yaml -f ch13/ocp/istio-ambient.yaml
+ 1156  oc wait istiocni/default --for=condition=Ready --timeout=600s
+ 1157  oc wait istio/default --for=condition=Ready --timeout=600s
+ 1158  ch28/k8s/restart-mesh.sh
+ 1159  cd .. && ./reset-ocp.sh
+ 1160  cd istio-labkit/
+ 1161  oc delete istiorevisiontag default --ignore-not-found
+ 1162  oc apply -f ch13/ocp/istiocni-ambient.yaml -f ch13/ocp/istio-ambient.yaml
+ 1163  oc wait istiocni/default --for=condition=Ready --timeout=600s
+ 1164  oc wait istio/default --for=condition=Ready --timeout=600s
+ 1165  ch28/k8s/restart-mesh.sh
+ 1166  cd .. && ./reset-ocp.sh
+ 1167  cd istio-labkit/
+ 1168  cd repo/
+ 1169  ls
+ 1170  oc delete istiorevisiontag default --ignore-not-found
+ 1171  oc apply -f ch13/ocp/istiocni-ambient.yaml -f ch13/ocp/istio-ambient.yaml
+ 1172  oc wait istiocni/default --for=condition=Ready --timeout=600s
+ 1173  oc wait istio/default --for=condition=Ready --timeout=600s
+ 1174  ch28/k8s/restart-mesh.sh
+ 1175  cd .. && ./reset-ocp.sh
+ 1176  oc get csv -n openshift-operators | grep -i servicemesh
+ 1177  oc get crd istios.sailoperator.io -o json | jq -r '.. | .enum? // empty | select(any(startswith("v1.")))' | head -30
+ 1178  cd repo
+ 1179  oc get gateway public -n ingress -o jsonpath='{.spec.listeners[*].name}'; echo
+ 1180  oc apply -f ch19/ocp/public-gateway-tls.yaml
+ 1181  oc apply -f ch19/ocp/shop-passthrough-route.yaml
+ 1182  oc rollout status -n ingress deploy/public-istio
+ 1183  sleep 10
+ 1184  curl -sk -o /dev/null -w '%{http_code}\n' --resolve shop.tektutor.test:443:$(crc ip)   https://shop.tektutor.test/api/cart/asha
+ 1185  cd ..
+ 1186  ./reset-ocp.sh
+ 1187  ./run-labs.py 37 --track ocp
+ 1188  cd ../..
+ 1189  cd istio-labkit-v57
+ 1190  ls
+ 1191  cd istio-labkit/
+ 1192  ls
+ 1193  cd repo
+ 1194  ls
+ 1195  cd repo/
+ 1196  oc delete istiorevisiontag default --ignore-not-found
+ 1197  oc apply -f ch13/ocp/istiocni-ambient.yaml -f ch13/ocp/istio-ambient.yaml
+ 1198  oc wait istiocni/default --for=condition=Ready --timeout=600s
+ 1199  oc wait istio/default --for=condition=Ready --timeout=600s
+ 1200  ch28/k8s/restart-mesh.sh
+ 1201  cd .. && ./reset-ocp.sh
+ 1202  oc get csv -n openshift-operators | grep -i servicemesh
+ 1203  oc get crd istios.sailoperator.io -o json | jq -r '.. | .enum? // empty | select(any(startswith("v1.")))' | head -30
+ 1204  clear
+ 1205  ./run-labs.py 45 --track ocp --from 45.2
+ 1206  ./run-labs.py 48 --track ocp --from 48.2
+ 1207  oc get csv -n openshift-operators | grep -i servicemesh
+ 1208  oc get crd istios.sailoperator.io -o json | jq -r '.. | .enum? // empty | select(any(startswith("v1.")))' | head -30
+ 1209  oc patch installplan install-8ds6p -n openshift-operators --type merge   -p '{"spec":{"approved":true}}'
+ 1210  at VERSION
+ 1211  ./pin-ossm-3.4.sh
+ 1212  ./reset-ocp.sh
+ 1213  oc get crd istios.sailoperator.io -o json | jq -r '.. | .enum? // empty | select(any(startswith("v1.")))' | head -12
+ 1214  oc get csv -n openshift-operators | grep -E 'servicemesh|kiali'
+ 1215  oc get installplan install-8ds6p -n openshift-operators   -o jsonpath='{.status.phase}{"\n"}{range .status.conditions[*]}{.type}: {.message}{"\n"}{end}'
+ 1216  oc get pods -n openshift-operators
+ 1217  clear
+ 1218  for r in istio/default istiocni/default ztunnel/default; do   oc patch $r --type merge -p '{"spec":{"version":"v1.30.5"}}'; done
+ 1219  oc delete csv servicemeshoperator3.v3.4.4 -n openshift-operators --ignore-not-found
+ 1220  oc delete installplan -n openshift-operators --all
+ 1221  oc delete subscription servicemeshoperator3 -n openshift-operators
+ 1222  oc apply -f ch10/operator/subscription.yaml
+ 1223  until oc get installplan -n openshift-operators 2>/dev/null | grep -q servicemeshoperator3.v3.4;   do sleep 5; done
+ 1224  oc get installplan -n openshift-operators
+ 1225  cd repo/
+ 1226  ls
+ 1227  PLAN=$(oc get installplan -n openshift-operators -o json | jq -r '.items[] |
+ 1228    select(any(.spec.clusterServiceVersionNames[]; startswith("servicemeshoperator3.v3.4")))
+ 1229    | .metadata.name' | head -1)
+ 1230  oc patch installplan $PLAN -n openshift-operators --type merge -p '{"spec":{"approved":true}}'
+ 1231  until oc get csv -n openshift-operators 2>/dev/null | grep -q 'servicemeshoperator3.v3.4.*Succeeded';   do sleep 10; done
+ 1232  oc get csv -n openshift-operators | grep -E 'servicemesh|kiali'
+ 1233  oc get istio,istiocni,ztunnel
+ 1234  oc get pods -n openshift-operators
+ 1235  clear
+ 1236  for r in istio/default istiocni/default ztunnel/default; do   oc patch $r --type merge -p '{"spec":{"version":"v1.30.5"}}'; done
+ 1237  oc delete csv servicemeshoperator3.v3.4.4 -n openshift-operators --ignore-not-found
+ 1238  oc delete installplan -n openshift-operators --all
+ 1239  oc delete subscription servicemeshoperator3 -n openshift-operators
+ 1240  oc apply -f ch10/operator/subscription.yaml
+ 1241  until oc get installplan -n openshift-operators 2>/dev/null | grep -q servicemeshoperator3.v3.4;   do sleep 5; done
+ 1242  oc get installplan -n openshift-operators
+ 1243  oc patch installplan install-jrvnh -n openshift-operators --type merge   -p '{"spec":{"approved":true}}'
+ 1244  until oc get csv -n openshift-operators 2>/dev/null | grep -q 'servicemeshoperator3.v3.4.*Succeeded';   do sleep 10; done
+ 1245  oc get csv -n openshift-operators | grep -E 'servicemesh|kiali'
+ 1246  oc get istio,istiocni,ztunnel
+ 1247  oc get pods -n openshift-operators
+ 1248  oc get installplan -n openshift-operators
+ 1249  cat VERSION
+ 1250  ./reset-ocp.sh
+ 1251  ./run-labs.py 48 --track ocp --from 48.2
+ 1252  ./run-labs.py 43 --track ocp
+ 1253  cd ..
+ 1254  cat VERSION
+ 1255  ./reset-ocp.sh
+ 1256  ./run-labs.py 48 --track ocp --from 48.2
+ 1257  ./run-labs.py 43 --track ocp
+ 1258  cd ..
+ 1259  cd istio-labkit-v61/istio-labkit/
+ 1260  ls
+ 1261  cat VERSION
+ 1262  ./reset-ocp.sh
+ 1263  ./run-labs.py 48 --track ocp --from 48.2
+ 1264  ./run-labs.py 43 --track ocp
+ 1265  cd repo
+ 1266  oc delete istio default --wait; oc delete istiocni default --wait
+ 1267  oc delete istiorevisiontag default --ignore-not-found
+ 1268  oc apply -f ch13/ocp/istiocni-ambient.yaml -f ch13/ocp/istio-ambient.yaml
+ 1269  oc wait istio/default --for=condition=Ready --timeout=600s
+ 1270  ch28/k8s/restart-mesh.sh
+ 1271  cd .. && ./reset-ocp.sh
+ 1272  ./run-labs.py 36-38 --track ocp
+ 1273  cd ../../..
+ 1274  cd istio-labkit-v58
+ 1275  ls
+ 1276  cd istio-labkit/
+ 1277  ls
+ 1278  oc get installplan -n openshift-operators
+ 1279  oc get installplan -n openshift-operators -o json | jq -r '.items[] |
+ 1280    "\(.metadata.name) approved=\(.spec.approved) phase=\(.status.phase) \(.spec.clusterServiceVersionNames)"'
+ 1281  oc get subscription servicemeshoperator3 -n openshift-operators -o yaml | sed -n '/^status:/,$p'
+ 1282  cd ..
+ 1283  cd istio-labkit-v60/
+ 1284  ls
+ 1285  cd istio-labkit/
+ 1286  clear
+ 1287  oc get installplan -n openshift-operators
+ 1288  oc get installplan -n openshift-operators -o json | jq -r '.items[] |
+ 1289    "\(.metadata.name) approved=\(.spec.approved) phase=\(.status.phase) \(.spec.clusterServiceVersionNames)"'
+ 1290  oc get subscription servicemeshoperator3 -n openshift-operators -o yaml | sed -n '/^status:/,$p'
+ 1291  cd repo/
+ 1292  oc patch installplan install-8ds6p -n openshift-operators --type merge   -p '{"spec":{"approved":true}}'
+ 1293  until oc get csv -n openshift-operators 2>/dev/null | grep -q 'servicemeshoperator3.v3.4.*Succeeded';   do sleep 10; done
+ 1294  oc get csv -n openshift-operators | grep -E 'servicemesh|kiali'
+ 1295  oc delete istiorevisiontag default --ignore-not-found
+ 1296  oc apply -f ch13/ocp/istiocni-ambient.yaml -f ch13/ocp/istio-ambient.yaml
+ 1297  oc wait istio/default --for=condition=Ready --timeout=600s
+ 1298  oc wait istiocni/default --for=condition=Ready --timeout=600s
+ 1299  oc get istio,istiocni,ztunnel
+ 1300  ch28/k8s/restart-mesh.sh
+ 1301  cd .. && ./reset-ocp.sh
+ 1302  oc get crd istios.sailoperator.io -o json | jq -r '.. | .enum? // empty | select(any(startswith("v1.")))' | head -12
+ 1303  cat VERSION
+ 1304  ./run-labs.py 43 --track ocp
+ 1305  cd repo
+ 1306  oc delete istio default --wait; oc delete istiocni default --wait
+ 1307  oc wait --for=delete istiorevision --all --timeout=300s
+ 1308  oc delete istiorevisiontag default --ignore-not-found
+ 1309  oc apply -f ch13/ocp/istiocni-ambient.yaml -f ch13/ocp/istio-ambient.yaml
+ 1310  oc wait istio/default istiocni/default --for=condition=Ready --timeout=600s
+ 1311  ch28/k8s/restart-mesh.sh
+ 1312  cd .. && ./reset-ocp.sh
+ 1313  oc delete rollout inventory -n shop --ignore-not-found
+ 1314  oc delete analysisrun -n shop --all
+ 1315  ./run-labs.py 48 --track ocp --from 48.2
+ 1316  ch34/prometheus/ocp-query.sh 'sum by (destination_service_name) (rate(istio_requests_total{reporter="source", destination_service_namespace="shop"}[1m]))'
+ 1317  cd repo/
+ 1318  ch34/prometheus/ocp-query.sh 'sum by (destination_service_name) (rate(istio_requests_total{reporter="source", destination_service_namespace="shop"}[1m]))'
+ 1319  lpstat -p -d
+ 1320  cd ~/Downloads/
+ 1321  ls
+ 1322  clear
+ 1323  cd ~/my-istio-book/
+ 1324  ls
+ 1325  cd 22-nov-2026
+ 1326  ls
+ 1327  cd ../23-nov-2026/
+ 1328  ls
+ 1329  cd cover-designs/
+ 1330  ls
+ 1331  lpstat -p -d
+ 1332  P=Canon_PRO_200S
+ 1333  lpoptions -p "$P" -l | grep -iE 'PageSize|media|MediaType|InputSlot|quality|color'
+ 1334  clear
+ 1335  P=Canon_PRO_200S_series_USB
+ 1336  sudo cupsenable "$P"
+ 1337  sudo cupsaccept "$P"
+ 1338  lpstat -p "$P"
+ 1339  ls
+ 1340  lpstat -o "$P"
+ 1341  cancel -a "$P"
+ 1342  pdftotext Istio_Service_Mesh_in_Practice_Vol1_cover_A3plus.pdf - | grep -i spine
+ 1343  P=Canon_PRO_200S_series_USB
+ 1344  lp -d "$P"    -o media=na_super-b_13x19in    -o media-type=photographic-glossy    -o print-quality=5    -o print-color-mode=color    -o print-scaling=none    -n 1    Istio_Service_Mesh_in_Practice_Vol1_cover_A3plus.pdf
+ 1345  lpstat -o "$P"
+ 1346  lp -d "$P"    -o media=na_super-b_13x19in    -o media-type=photographic-glossy    -o print-quality=5    -o print-color-mode=color    -o print-scaling=none    -n 1    Istio_Service_Mesh_in_Practice_Vol1_cover_A3plus.pdf
+ 1347  lpstat -o "$P"
+ 1348  P=Canon_PRO_200S_series_USB
+ 1349  lpstat -o "$P"
+ 1350  lp -d "$P"    -o media=na_super-b_13x19in    -o media-type=photographic-glossy    -o print-quality=5    -o print-color-mode=color    -o print-scaling=none    -n 1    Istio_Service_Mesh_in_Practice_Vol1_cover_A3plus.pdf
+ 1351  sudo systemctl restart cups
+ 1352  ls
+ 1353  lp -d "$P"    -o media=na_super-b_13x19in    -o media-type=photographic-glossy    -o print-quality=5    -o print-color-mode=color    -o print-scaling=none    -n 1    Istio_Service_Mesh_in_Practice_Vol2_cover_A3plus.pdf
+ 1354  P=Canon_PRO_200S_series_USB
+ 1355  lp -d "$P"    -o media=na_super-b_13x19in    -o media-type=photographic-glossy    -o print-quality=5    -o print-color-mode=color    -o print-scaling=none    -n 1    Istio_Service_Mesh_in_Practice_Vol2_cover_A3plus.pdf
+ 1356  clear
+ 1357  lp -d "$P"    -o media=na_super-b_13x19in    -o MediaType=LightPhotoPaper    -o print-quality=5    -o print-color-mode=color    -o print-scaling=none    -n 1    Istio_Service_Mesh_in_Practice_Vol2_cover_A3plus.pdf
+ 1358  exit
+ 1359  exit
+ 1360  git clone https://github.com/tektutor/istio-book.git
+ 1361  cd istio-book/
+ 1362  ls
+ 1363  cd ..
+ 1364  tar xzf istio-book-github.tar.gz
+ 1365  cd istio-
+ 1366  cd istio-book/
+ 1367  ls
+ 1368  cp ~/istio-book-github.tar.gz .
+ 1369  git add *
+ 1370  git config --global user.name "Jeganathan Swaminathan"
+ 1371  git config --global user.mail "jegan@tektutor.org"
+ 1372  git pull
+ 1373  git push
+ 1374  git pull
+ 1375  git commit -m "Added lab exercises of Istio Service Mesh in Practice - Vol1 and Vol2"
+ 1376  git pull
+ 1377  git push
+ 1378  kubectl exec -n shop deploy/curl -- curl -s -X POST "http://inventory:8080/admin/faults?delay=20s"
+ 1379  kubectl exec -n shop deploy/curl -- curl -s -w "\n%{http_code} %{time_total}s\n" \ 
+ 1380  kubectl exec -n shop deploy/curl -- curl -s -w "\n%{http_code} %{time_total}s\n" http://orders:8080/api/orders/1002 
+ 1381  kubectl logs -n shop deploy/inventory --tail 1
+ 1382  kubectl exec -n shop deploy/curl -- curl -s -w "\n%{http_code} %{time_total}s\n" http://orders:8080/api/orders/1002 
+ 1383  python3 -m venv .venv
+ 1384  . .venv/bin/activate
+ 1385  ls
+ 1386  pip install -r requirements.txt
+ 1387  PORT=8081 POD_NAME=inventory-local python app.py
+ 1388  crc config set cpus 12
+ 1389  crc config set memory 32768        # 32 GB
+ 1390  curl -s http://localhost:8081/api/stock/SKU-7
+ 1391  ls
+ 1392  cd ../..
+ 1393  docker build -t tektutor/inventory:1.0 shop/inventory/
+ 1394  docker build -t tektutor/orders:1.0 shop/orders/
+ 1395  docker images "tektutor/*"
+ 1396  docker run -d --name inventory-test -p 8081:8081 -e POD_NAME=inventory-test tektutor/inventory:1.0
+ 1397  sudo lsof :8080
+ 1398  sudo lsof -t :8080
+ 1399  set -o vi
+ 1400  kill $(lsof -t -i :8081)
+ 1401  docker rm -f inventory-test
+ 1402  docker run -d --name inventory-test -p 8081:8081 -e POD_NAME=inventory-test tektutor/inventory:1.0
+ 1403  curl -s http://localhost:8081/api/stock/SKU-8
+ 1404  curl -s http://localhost:8081/api/stock/SKU-7
+ 1405  docker logs inventory-test
+ 1406  docker rm -f inventory-test
+ 1407  sudo sysctl fs.inotify.max_user_watches=524288
+ 1408  sudo sysctl fs.inotify.max_user_instances=512
+ 1409  minikube start -p ch01 --driver=docker --container-runtime=docker --kubernetes-version=v1.37.0
+ 1410  kubectl cluster-info --context ch01
+ 1411  minikube -p ch01 image load tektutor/inventory:1.0
+ 1412  minikube -p ch01 image load tektutor/orders:1.0
+ 1413  oc cluster-info --context ch01
+ 1414  kubectl apply -f ch01/psa/00-namespace.yaml 
+ 1415  kubectl apply --dry-run=server -f ch01/psa/inventory-secure.yaml 
+ 1416  kubectl apply --dry-run=server -f ch01/psa/inventory-plain.yaml 
+ 1417  kubectl apply -f ch01/k8s/
+ 1418  kubectl wait -n shop --for=condition=Ready pod --all --timeout=120s
+ 1419  kubectl wait -n kube-system --for=condition=Read pod -l k8s-app=kube-dns timeout=120s
+ 1420  kubectl wait -n kube-system --for=condition=Ready pod -l k8s-app=kube-dns timeout=120s
+ 1421  kubectl wait -n kube-system --for=condition=Ready pod -l k8s-app=kube-dns --timeout=120s
+ 1422  kubectl get deployment,rs,pods,svc -n shop
+ 1423  kubectl get enpointslices -n shop
+ 1424  kubectl get endpointslices -n shop
+ 1425  cp ~/.kube/config ~/.kube/kube-config
+ 1426  cd ~
+ 1427  clear
+ 1428  ls
+ 1429  clear
+ 1430  crc status
+ 1431  crc start
+ 1432  eval $(crc oc-env)
+ 1433  oc login -u kubeadmin https://api.crc.testing:6443
+ 1434  oc debug node/$(oc get nodes -o jsonpath='{.items[0].metadata.name}') -- chroot /host curl -sI https://quay.io
+ 1435  cd app
+ 1436  python3 -m venv .venv && . .venv/bin/activate
+ 1437  pip install -r requirements.txt
+ 1438  export ACCOUNTS_URL=http://localhost:8081 TRANSFER_URL=http://localhost:8082
+ 1439  NOTIFY_URL=http://localhost:8083
+ 1440  SERVICE=accounts
+ 1441  PORT=8081 METRICS_PORT=9091 python main.py &
+ 1442  SERVICE=transfer
+ 1443  PORT=8082 METRICS_PORT=9092 python main.py &
+ 1444  SERVICE=notification PORT=8083 METRICS_PORT=9093 python main.py &
+ 1445  SERVICE=web
+ 1446  PORT=8084 METRICS_PORT=9094 python main.py &
+ 1447  sleep 2
+ 1448  curl -s localhost:8084/api/summary | jq .total_balance
+ 1449  clear
+ 1450  kill %1 %2 %3 %4
+ 1451  mkdir -p logs
+ 1452  export ACCOUNTS_URL=http://localhost:8081
+ 1453  export TRANSFER_URL=http://localhost:8082
+ 1454  export NOTIFY_URL=http://localhost:8083
+ 1455  SERVICE=accounts     PORT=8081 METRICS_PORT=9091 python main.py > logs/accounts.log 2>&1 &
+ 1456  SERVICE=transfer     PORT=8082 METRICS_PORT=9092 python main.py > logs/transfer.log 2>&1 &
+ 1457  SERVICE=notification PORT=8083 METRICS_PORT=9093 python main.py > logs/notification.log 2>&1 &
+ 1458  SERVICE=web          PORT=8084 METRICS_PORT=9094 python main.py > logs/web.log 2>&1 &
+ 1459  sleep 2
+ 1460  curl -s localhost:8084/api/summary | jq .total_balance
+ 1461  grep -h '"service"' logs/*.log | jq -r .service | sort | uniq -c
+ 1462  grep -h "Serving Flask app" logs/*.log
+ 1463  grep -n "route" main.py
+ 1464  grep -rnE '\.(get|post|put|delete|route)\(|add_url_rule|"/api/' --include='*.py' --exclude-dir=.venv .
+ 1465  curl -s localhost:8081/api/accounts | jq
+ 1466  jobs                      # lists [1] to [4] python main.py
+ 1467  kill %1 %2 %3 %4
+ 1468  jobs                       # no output means all 4 stopped
+ 1469  pgrep -fl "main.py"        # no output means no service is left
+ 1470  clear
+ 1471  cd ..
+ 1472  ls
+ 1473  cd ..
+ 1474  ls
+ 1475  cd updated/
+ 1476  ls
+ 1477  unzip netbanking-lab-kit.zip 
+ 1478  cd netbanking-lab-kit/
+ 1479  ls
+ 1480  cd app
+ 1481  python3 -m venv .venv && . .venv/bin/activate
+ 1482  pip install -r requirements.txt
+ 1483  export ACCOUNTS_URL=http://localhost:8081 TRANSFER_URL=http://localhost:8082
+ 1484  NOTIFY_URL=http://localhost:8083
+ 1485  SERVICE=accountsPORT=8081 METRICS_PORT=9091 python main.py &
+ 1486  SERVICE=transferPORT=8082 METRICS_PORT=9092 python main.py &
+ 1487  SERVICE=notification PORT=8083 METRICS_PORT=9093 python main.py &
+ 1488  SERVICE=web
+ 1489  PORT=8084 METRICS_PORT=9094 python main.py &
+ 1490  sleep 2
+ 1491  curl -s localhost:8084/api/summary | jq .total_balance
+ 1492  # 175000
+ 1493  curl -s -X POST localhost:8082/api/transfer -H 'content-type:
+ 1494  application/json' -d '{"from_account":"ACC-1001","to_account":"ACC-1002","amount":500}' | jq
+ 1495  .status
+ 1496  # "COMPLETED"
+ 1497  curl -s localhost:9091/metrics
+ 1498  kill %1 %2 %3 %4
+ 1499  kill %4
+ 1500  pkill -f "python main.py"      # catches anything left
+ 1501  cd ..
+ 1502  ls
+ 1503  cd ..
+ 1504  cdlear
+ 1505  exit
+ 1506  cd Documents/
+ 1507  ls
+ 1508  cd DBS/
+ 1509  ls
+ 1510  cd updated/
+ 1511  ls
+ 1512  unzip 'netbanking-lab-kit(1).zip' 
+ 1513  cd netbanking-lab-kit/
+ 1514  ls
+ 1515  cd app/
+ 1516  ls
+ 1517  ./run-local.sh start
+ 1518  # first run installs the packages into app/.venv
+ 1519  ./run-local.sh test
+ 1520  # repeat the tests at any time
+ 1521  ./run-local.sh stop
+ 1522  # stop all 4 services
+ 1523  ./run-local.sh start
+ 1524  ./run-local.sh test
+ 1525  ./run-local.sh stop
+ 1526  cd ..
+ 1527  clear
+ 1528  ls
+ 1529  cd ..
+ 1530  ls
+ 1531  cd ..
+ 1532  ls
+ 1533  cd ..
+ 1534  ls
+ 1535  cd ~
+ 1536  cat openshift.txt
+ 1537  ls
+ 1538  crc console --credentials
+ 1539  crc status
+ 1540  oc whoami show-server
+ 1541  oc whoami --show-server
+ 1542  ls
+ 1543  oc whoami --show-credentials
+ 1544  crc console --credentials
+ 1545  sudo apt install -y apache2-utils
+ 1546  cd ~
+ 1547  git clone https://github.com/tektutor/istio-nov-2026.git
+ 1548  cd istio-nov-2026/
+ 1549  mkdir Day1 Day2 Day3
+ 1550  echo "# Day 1" > Day1/README.md
+ 1551  echo "# Day 2" > Day2/README.md
+ 1552  echo "# Day 3" > Day3/README.md
+ 1553  git config --global user.name "Jeganathan Swaminathan"
+ 1554  git config --global user.mail "mail2jegan@gmail.com"
+ 1555  git add *
+ 1556  git commit -m "Initial commit."
+ 1557  git pull
+ 1558  git push
+ 1559  git add *
+ 1560  git commit -m "Added Istio and Kiali installation instructions."
+ 1561  git pull
+ 1562  git push
+ 1563  ls
+ 1564  cd Day1
+ 1565  ls
+ 1566  ls
+ 1567  mkdir net-banking
+ 1568  ls
+ 1569  tree netbanking-lab/
+ 1570  cd ..
+ 1571  git add *
+ 1572  git commit -m "Added netbanking-lab to Day1"
+ 1573  git pull
+ 1574  git push
+ 1575  crc status
+ 1576  oc new-project jegan
+ 1577  cd Day1/netbanking-lab/
+ 1578  ls
+ 1579  oc new-project jegan-netbanking
+ 1580  oc new-build --name=netbanking --binary --strategy=docker -n jegan-netbanking
+ 1581  oc start-build netbanking --from-dir=app --follow -n $NS
+ 1582  oc start-build netbanking --from-dir=app --follow -n jegan-netbanking
+ 1583  oc set image-lookup netbanking -n jegan-netbanking
+ 1584  oc apply -n jegan-netbanking -f deploy/
+ 1585  export U=jegan
+ 1586  # your user name
+ 1587  export NS=$U-netbanking
+ 1588  export WEB=http://$(oc get route web -n $NS -o jsonpath='{.spec.host}')
+ 1589  echo $WEB
+ 1590  send
+ 1591  # send: transfer INR 100 from ACC-1001 to ACC-1002 and show the answer
+ 1592  send() { curl -s -X POST $WEB/api/transfer -H 'Content-Type:
+ 1593  application/json' -d '{"from":"ACC-1001","to":"ACC-1002","amount":100}'; echo; }
+ 1594  # total: show the total money in the bank (must be 175000)
+ 1595  total() { curl -s $WEB/api/summary | grep -o '"total_balance":[0-9]*'; }
+ 1596  send
+ 1597  total
+ 1598  oc logs -n $NS deploy/accounts-v1 --tail=2
+ 1599  oc exec -n $NS deploy/toolbox -- curl -s -X POST
+ 1600  http://notification:8080/admin/chaos -d '{"delay_ms": 10000}'
+ 1601  oc exec -n $NS deploy/toolbox -- curl -s -X POST http://notification:8080/admin/chaos -d '{"delay_ms": 10000}'
+ 1602  # send: move INR 100 from ACC-1001 to ACC-1002
+ 1603  send() { curl -s -X POST $WEB/api/transfer -H 'Content-Type: application/json' -d '{"from":"ACC-1001","to":"ACC-1002","amount":100}'; echo; }
+ 1604  # total: total money in the bank (must be 175000)
+ 1605  total() { curl -s $WEB/api/summary | grep -o '"total_balance":[0-9]*'; }
+ 1606  # chaos: inject a fault into one service or one pod
+ 1607  # usage: chaos <service-or-pod-ip> '<json>' [project]
+ 1608  chaos() { oc exec -n ${3:-$NS} deploy/toolbox -- curl -s -X POST http://$1:8080/admin/chaos -d "$2"; echo; }
+ 1609  chaos notification '{"delay_ms": 10000}'
+ 1610  time send
+ 1611  chaos notification '{"delay_ms": 40000}'
+ 1612  time send
+ 1613  sleep 15
+ 1614  oc logs -n $NS deploy/transfer-v1 --tail=1
+ 1615  chaos notification '{"delay_ms": 0}'
+ 1616  time send
+ 1617  BAD_POD=$(oc get pods -n $NS -l app=accounts \
+ 1618  -o jsonpath='{.items[0].metadata.name}')
+ 1619  BAD_IP=$(oc get pods -n $NS -l app=accounts \
+ 1620  -o jsonpath='{.items[0].status.podIP}')
+ 1621  echo "Breaking $BAD_POD at $BAD_IP"
+ 1622  chaos $BAD_IP '{"fail_rate": 1}'
+ 1623  oc get pods -n $NS -l app=accounts
+ 1624  for i in $(seq 20); do send; done | grep -o '"status":"[A-Z]*"\|"refund":"[^"]*"' | sort | uniq -c
+ 1625  total
+ 1626  # send: move INR 100 from ACC-1001 to ACC-1002
+ 1627  send() { curl -s -X POST $WEB/api/transfer -H 'Content-Type: application/json' -d '{"from":"ACC-1001","to":"ACC-1002","amount":100}'; echo; }
+ 1628  # total: total money in the bank (must be 175000)
+ 1629  total() { curl -s $WEB/api/summary | grep -o '"total_balance":[0-9]*'; }
+ 1630  # chaos: inject a fault into one service or one pod
+ 1631  # usage: chaos <service-or-pod-ip> '<json>' [project]
+ 1632  chaos() { oc exec -n ${3:-$NS} deploy/toolbox -- curl -s -X POST http://$1:8080/admin/chaos -d "$2"; echo; }
+ 1633  total
+ 1634  chaos $BAD_IP '{"fail_rate": 0}'
+ 1635  # reset: empty Redis, then restart accounts
+ 1636  # so it writes the opening balances again
+ 1637  reset() { oc exec -n $NS deploy/redis -- redis-cli flushall; oc rollout restart deploy/accounts-v1 -n $NS; oc rollout status deploy/accounts-v1 -n $NS; total; }
+ 1638  reset
+ 1639  chaos notification '{"delay_ms": 10000}'
+ 1640  for i in 1 2 3 4 5 6; do send > /dev/null & done
+ 1641  sleep 1
+ 1642  curl -s -o /dev/null $WEB/api/summary -w "balance page: HTTP %{http_code} in %{time_total}s\n"
+ 1643  wait
+ 1644  chaos notification '{"delay_ms": 0}'
+ 1645  total
+ 1646  oc exec -n $NS deploy/toolbox -- curl -s -X POST http://accounts:8080/api/accounts/ACC-1003/credit -H 'Content-Type: application/json' -d '{"amount": 50000}'
+ 1647  echo
+ 1648  total
+ 1649  oc new-project $U-outsider
+ 1650  oc apply -n $U-outsider -f deploy/60-toolbox.yaml
+ 1651  oc rollout status deploy/toolbox -n $U-outsider
+ 1652  oc project $NS
+ 1653  # switch back to your bank project
+ 1654  oc exec -n $U-outsider deploy/toolbox -- curl -s http://accounts.$NS.svc:8080/api/accounts
+ 1655  c exec -n $NS deploy/toolbox -- curl -sv http://accounts:8080/api/accounts/ACC-1001 2>&1 | grep -E '^(>|<) '
+ 1656  oc logs -n $NS -l app=accounts --prefix | grep '"amount": 50000'
+ 1657  oc delete project $U-outsider
+ 1658  reset
+ 1659  oc apply -n $NS -f deploy/extras/accounts-v2.yaml
+ 1660  oc rollout status deploy/accounts-v2 -n $NS
+ 1661  oc get pods -n $NS -l app=accounts -L version
+ 1662  for i in $(seq 30); do curl -s $WEB/api/summary | grep -o '"accounts_version":"v[0-9]"'; done | sort | uniq -c
+ 1663  oc delete -n $NS -f deploy/extras/accounts-v2.yaml
+ 1664  oc get pods -n $NS -l app=accounts -L version
+ 1665  oc set env deploy/transfer-v1 RESILIENT=true -n $NS
+ 1666  oc rollout status deploy/transfer-v1 -n $NS
+ 1667  chaos notification '{"delay_ms": 10000}'
+ 1668  for i in 1 2 3 4 5 6 7; do send; done | grep -o '"ms":[0-9]*,"sms":"[a-z]*"'
+ 1669  chaos notification '{"delay_ms": 0}'
+ 1670  BAD_IP=$(oc get pods -n $NS -l app=accounts \
+ 1671  -o jsonpath='{.items[0].status.podIP}')
+ 1672  chaos $BAD_IP '{"fail_rate": 1}'
+ 1673  for i in $(seq 20); do send; done | grep -o '"status":"[A-Z]*"\|"refund":"[^"]*"' | sort | uniq -c
+ 1674  total
+ 1675  chaos $BAD_IP '{"fail_rate": 0}'
+ 1676  reset
+ 1677  oc set env deploy/transfer-v1 RESILIENT=false -n $NS
+ 1678  oc get istio,istiocni
+ 1679  oc get pods -n istio-system
+ 1680  oc get pods -n istio-cni -o wide
+ 1681  oc get mutatingwebhookconfiguration | grep istio
+ 1682  crc config set enable-cluster-monitoring true
+ 1683  crc restart
+ 1684  crc 
+ 1685  crc stop
+ 1686  crc start
+ 1687  vim ~/openshift.txt
+ 1688  cd ..
+ 1689  ls
+ 1690  cd openshift-istio-kiali/
+ 1691  ls
+ 1692  cd manifests/
+ 1693  ls
+ 1694  cd ..
+ 1695  ls
+ 1696  cd scripts/
+ 1697  ls
+ 1698  ./setup-kiali.sh 
+ 1699  oc get mutatingwebhookconfiguration | grep istio
+ 1700  oc get istio,istiocni
+ 1701  oc get pods -n istio-system
+ 1702  oc get pods -n istio-cni -o wide
+ 1703  oc get mutatingwebhookconfiguration | grep istio
+ 1704  ls
+ 1705  ./verify.sh netbanking
+ 1706  ./verify.sh jegan-netbanking
+ 1707  oc project
+ 1708  oc project jegan-netbanking
+ 1709  oc label namespace $NS istio-injection=enabled
+ 1710  oc get namespace $NS --show-labels
+ 1711  oc get pods -n $NS
+ 1712  oc rollout restart deployment -n $NS
+ 1713  oc get pods -n $NS -w
+ 1714  cd ~
+ 1715  clear
+ 1716  export U=jegan
+ 1717  export NS=$U-netbanking
+ 1718  oc whoami --show-server
+ 1719  oc login https://api.crc.testing:6443 -u $U
+ 1720  oc login https://api.crc.testing:6443 -u $U --insecure-skip-tls-verify
+ 1721  oc login https://api.crc.testing:6443 -u $U --insecure-skip-tls-verify=true
+ 1722  crc status
+ 1723  crc start
+ 1724  crc stop
+ 1725  crc start
+ 1726  crc 
+ 1727  crc stop
+ 1728  crc start
+ 1729  crc 
+ 1730  crc delete
+ 1731  crc start
+ 1732  crc 
+ 1733  crc delete
+ 1734  crc start
+ 1735  cd istio-nov-2026/
+ 1736  ls
+ 1737  cp ~/Documents/DBS/updated/Istio-Service-Mesh-Workbook.pdf .
+ 1738  git add *
+ 1739  git commit -m "Added Training workbook pdf in landing folder."
+ 1740  git pull
+ 1741  git push
+ 1742  cd ~
+ 1743  git clone https://github.com/tektutor/spring-ms.git
+ 1744  cd spring-ms/
+ 1745  ls
+ 1746  mvn package
+ 1747  ls
+ 1748  cd target/
+ 1749  ls
+ 1750  java -jar ./spring-hello-1.0.jar 
+ 1751  clear
+ 1752  cd ..
+ 1753  mvn clean
+ 1754  clear
+ 1755  ls
+ 1756  rm spring-hello-1.0.jar 
+ 1757  ls
+ 1758  cat Dockerfile 
+ 1759  clear
+ 1760  docker build -t tektutor/hello-microservice:1.0 .
+ 1761  docker images | grep tektutor/hello
+ 1762  cat ~/openshift.txt 
+ 1763  clear
+ 1764  ls
+ 1765  cd netbanking-lab/
+ 1766  ls
+ 1767  crc start
+ 1768  minikube stop
+ 1769  minikube delete
+ 1770  crc start
+ 1771  set -o vi
+ 1772  kill $(lsof -t -i :6443)
+ 1773  crc stop
+ 1774  sudo ss -ltnp 'sport = :6443'
+ 1775  sudo systemctl stop k3s
+ 1776  sudo systemctl disable k3s
+ 1777  crc start
+ 1778  ls
+ 1779  cd ..
+ 1780  ls
+ 1781  cd openshift-istio-kiali/
+ 1782  ls
+ 1783  cd scripts/
+ 1784  ls
+ 1785  ./setup-kiali.sh 
+ 1786  cat ~/.kube/config 
+ 1787  ls ~/.kube/
+ 1788  cat ~/.kube/config
+ 1789  cat ~/.kube/kube-config
+ 1790  mv ~/.kube/kube-config ~/.kube/config
+ 1791  ./setup-kiali.sh 
+ 1792  clear
+ 1793  eval $(crc oc-env)            # puts CRC's oc binary on your PATH
+ 1794  crc console --credentials     # prints the kubeadmin password
+ 1795  oc login -u kubeadmin https://api.crc.testing:6443
+ 1796  oc login -u kubeadmin -p pYso5-zkuLr-LDuHF-NsTPX https://api.crc.testing:6443
+ 1797  oc login
+ 1798  oc login --help
+ 1799  oc login -u kubeadmin -p pYso5-zkuLr-LDuHF-NsTPX https://api.crc.testing:6443     --insecure-skip-tls-verify
+ 1800  oc login -u kubeadmin -p pYso5-zkuLr-LDuHF-NsTPX https://api.crc.testing:6443     --insecure-skip-tls-verify=true
+ 1801  oc login -u kubeadmin -p pYso5-zkuLr-LDuHF-NsTPX https://api.crc.testing:6443 --insecure-skip-tls-verify=true
+ 1802  sudo ss -ltnp '( sport = :80 or sport = :443 )'
+ 1803  curl -skI https://oauth-openshift.apps-crc.testing/healthz | head -5
+ 1804  ps aux | grep -i [t]raefik
+ 1805  sudo iptables -t nat -S | grep -E 'CNI-HOSTPORT|dport (80|443)'
+ 1806  sudo /usr/local/bin/k3s-killall.sh
+ 1807  sudo iptables -t nat -S | grep -E 'CNI-HOSTPORT-DNAT|10.42.0.8'
+ 1808  ps aux | grep -i [t]raefik
+ 1809  curl -sk https://oauth-openshift.apps-crc.testing/healthz; echo    # expect: ok
+ 1810  oc login -u kubeadmin https://api.crc.testing:6443
+ 1811  oc console --credentials
+ 1812  crc console --credentials
+ 1813  oc login -u kubeadmin https://api.crc.testing:6443
+ 1814  ls
+ 1815  ./setup-kiali.sh 
+ 1816  cd ~/istio-nov-2026/Day1/openshift-istio-kiali/scripts
+ 1817  ./install-istio.sh
+ 1818  oc get pods -n istio-system      # wait until istiod shows 1/1 Running
+ 1819  ./setup-kiali.sh
+ 1820  ./deploy-bookinfo.sh
+ 1821  ./verify.sh
+ 1822  crc config get enable-cluster-monitoring
+ 1823  crc config get memory
+ 1824  crc config set enable-cluster-monitoring true
+ 1825  crc config set memory 32768      # 18 GiB; use 16384 if your laptop is short on RAM
+ 1826  crc config set cpus 8
+ 1827  crc stop
+ 1828  crc start
+ 1829  echo "" > ~/openshift.txt 
+ 1830  vim ~/openshift.txt
+ 1831  ls
+ 1832  cd ~/istio-nov-2026/Day1/openshift-istio-kiali/scripts
+ 1833  ./install-istio.sh
+ 1834  oc get pods -n istio-system      # wait until istiod shows 1/1 Running
+ 1835  ./setup-kiali.sh
+ 1836  ./deploy-bookinfo.sh
+ 1837  ./verify.sh
+ 1838  export U=jegan
+ 1839  export NS=$U-netbanking
+ 1840  oc new-project $NS
+ 1841  cd ../../netbanking-lab/
+ 1842  ls
+ 1843  oc new-build --name=netbanking --binary --strategy=docker -n $NS
+ 1844  oc start-build netbanking --from-dir=app --follow -n $NS
+ 1845  oc set image-lookup netbanking -n $NS
+ 1846  oc apply -n $NS -f deploy/
+ 1847  oc get pods -n $NS -w
+ 1848  oc get pods -n $NS
+ 1849  export WEB=http://$(oc get route web -n $NS \
+ 1850  -o jsonpath='{.spec.host}')
+ 1851  echo $WE
+ 1852  export WEB=http://$(oc get route web -n $NS \
+ 1853  -o jsonpath='{.spec.host}')
+ 1854  oc apply -n $NS -f deploy/
+ 1855  export WEB=http://$(oc get route web -n $NS \
+ 1856  -o jsonpath='{.spec.host}')
+ 1857  echo $WE
+ 1858  echo $WEB
+ 1859  # send: move INR 100 from ACC-1001 to ACC-1002
+ 1860  send() { curl -s -X POST $WEB/api/transfer -H 'Content-Type: application/json' -d '{"from":"ACC-1001","to":"ACC-1002","amount":100}'; echo; }
+ 1861  # total: total money in the bank (must be 175000)
+ 1862  total() { curl -s $WEB/api/summary | grep -o '"total_balance":[0-9]*'; }
+ 1863  # chaos: inject a fault into one service or one pod
+ 1864  # usage: chaos <service-or-pod-ip> '<json>' [project]
+ 1865  chaos() { oc exec -n ${3:-$NS} deploy/toolbox -- curl -s -X POST http://$1:8080/admin/chaos -d "$2"; echo; }
+ 1866  send
+ 1867  total
+ 1868  oc logs -n $NS deploy/accounts-v1 --tail=2
+ 1869  oc logs -n $NS deploy/accounts-v1 --tail=5
+ 1870  curl -s -w '\nHTTP %{http_code}\n' $WEB/api/summary
+ 1871  oc logs -n $NS deploy/transfer-v1 --tail=20
+ 1872  oc logs -n $NS deploy/notification-v1 --tail=20
+ 1873  oc exec -n $NS deploy/redis -- redis-cli KEYS '*'
+ 1874  oc logs -n $NS deploy/accounts-v1 --tail=2
+ 1875  chaos notification '{"delay_ms": 10000}'
+ 1876  time send
+ 1877  chaos notification '{"delay_ms": 40000}'
+ 1878  sleep 15
+ 1879  oc logs -n $NS deploy/transfer-v1 --tail=2
+ 1880  chaos notification '{"delay_ms": 40000}'
+ 1881  time send
+ 1882  sleep 15
+ 1883  oc logs -n $NS deploy/transfer-v1 --tail=2
+ 1884  chaos notification '{"delay_ms": 0}'
+ 1885  time send
+ 1886  oc -n openshift-ingress exec deploy/router-default -- grep -n "timeout server" /var/lib/haproxy/conf/haproxy.config
+ 1887  oc -n openshift-ingress exec deploy/router-default -- grep -n -A12 "be_http:$NS:web" /var/lib/haproxy/conf/haproxy.config
+ 1888  oc -n openshift-ingress get deploy router-default -o yaml | grep -A1 TIMEOUT
+ 1889  oc -n openshift-ingress-operator get ingresscontroller default -o jsonpath='{.spec.tuningOptions}{"\n"}'
+ 1890  oc annotate route web -n $NS haproxy.router.openshift.io/timeout=60s
+ 1891  chaos notification '{"delay_ms": 40000}'
+ 1892  time send
+ 1893  oc annotate route web -n $NS haproxy.router.openshift.io/timeout-
+ 1894  chaos notification '{"delay_ms": 0}'
+ 1895  BAD_POD=$(oc get pods -n $NS -l app=accounts \
+ 1896  -o jsonpath='{.items[0].metadata.name}')
+ 1897  BAD_IP=$(oc get pods -n $NS -l app=accounts \
+ 1898  -o jsonpath='{.items[0].status.podIP}')
+ 1899  echo "Breaking $BAD_POD at $BAD_IP"
+ 1900  chaos $BAD_IP '{"fail_rate": 1}'
+ 1901  oc get pods -n $NS -l app=accounts
+ 1902  for i in $(seq 20); do send; done | grep -o '"status":"[A-Z]*"\|"refund":"[^"]*"' | sort | uniq -c
+ 1903  total
+ 1904  type total                                              # shows what the function runs
+ 1905  curl -s -w '\nHTTP %{http_code}\n' $WEB/api/summary
+ 1906  total() {   curl -s -w '\nHTTP %{http_code}\n' $WEB/api/summary     | grep -o '"total_balance":[0-9]*\|HTTP [0-9]*'; }
+ 1907  chaos $BAD_IP '{"fail_rate": 0}'
+ 1908  # reset: empty Redis, then restart accounts
+ 1909  # so it writes the opening balances again
+ 1910  reset() { oc exec -n $NS deploy/redis -- redis-cli flushall; oc rollout restart deploy/accounts-v1 -n $NS; oc rollout status deploy/accounts-v1 -n $NS; total; }
+ 1911  reset
+ 1912  chaos notification '{"delay_ms": 10000}'
+ 1913  for i in 1 2 3 4 5 6; do send > /dev/null & done
+ 1914  sleep 1
+ 1915  curl -s -o /dev/null $WEB/api/summary -w "balance page: HTTP %{http_code} in %{time_total}s\n"
+ 1916  wait
+ 1917  chaos notification '{"delay_ms": 0}'
+ 1918  total
+ 1919  oc exec -n $NS deploy/toolbox -- curl -s -X POST http://accounts:8080/api/accounts/ACC-1003/credit -H 'Content-Type: application/json' -d '{"amount": 50000}'
+ 1920  echo
+ 1921  total
+ 1922  oc new-project $U-outsider
+ 1923  oc apply -n $U-outsider -f deploy/60-toolbox.yaml
+ 1924  oc rollout status deploy/toolbox -n $U-outsider
+ 1925  oc project $NS
+ 1926  # switch back to your bank project
+ 1927  oc exec -n $U-outsider deploy/toolbox -- curl -s http://accounts.$NS.svc:8080/api/accounts
+ 1928  oc exec -n $NS deploy/toolbox -- curl -sv http://accounts:8080/api/accounts/ACC-1001 2>&1 | grep -E '^(>|<) '
+ 1929  oc logs -n $NS -l app=accounts --prefix | grep '"amount": 50000'
+ 1930  cd ..
+ 1931  ls
+ 1932  mv Istio-Workbook-Module-1-Netbanking-2.pdf 
+ 1933  rm Istio-Workbook-Module-1-Netbanking-2.pdf 
+ 1934  ls
+ 1935  mv Istio-Workbook-Module-1-Netbanking-2.pdf Istio-Service-Mesh-Workbook.pdf
+ 1936  ls
+ 1937  cd ..
+ 1938  cd istio-nov-2026/
+ 1939  git add *
+ 1940  git commit -m "Updated workbook and added additional lab exercises."
+ 1941  git pull
+ 1942  git push
+ 1943  git status
+ 1944  git add *
+ 1945  git commit -m "Updated workbook and lab exercises."
+ 1946  git pull
+ 1947  git push
+ 1948  git add * --all .
+ 1949  git commit -m "Updated lab exercises and workbook."
+ 1950  git pull
+ 1951  git push
+ 1952  grep -c 'skipped ({r.status_code})' Day1/netbanking-lab/app/transfer.py
+ 1953  grep -n -B2 -A3 'skipped ({r.status_code})' Day1/netbanking-lab/app/transfer.py
+ 1954  ls Day2/labs/08-circuit-breaking/transfer-stats-patch.yaml
+ 1955  diff -q -r /tmp/kit/istio-nov-2026 ~/istio-nov-2026 | grep -v '\.git' | head -30
+ 1956  diff /tmp/kit/istio-nov-2026/Day1/netbanking-lab/app/transfer.py      ~/istio-nov-2026/Day1/netbanking-lab/app/transfer.py
+ 1957  git add Istio-Service-Mesh-Workbook.pdf
+ 1958  git commit -m "Workbook: image triggers in Lab 1, latest-code step before Day 2"
+ 1959  git push
+ 1960  ls
+ 1961  rm Istio-Service-Mesh-Workbook.pdf 
+ 1962  cp ~/Downloads/Istio-Workbook-Module-1-Netbanking.pdf ~/istio-nov-2026/Istio-Service-Mesh-Workbook.pdf
+ 1963  cd ~/istio-nov-2026
+ 1964  git add Istio-Service-Mesh-Workbook.pdf
+ 1965  git commit -m "Workbook: Lab 8 Step 5 pause and note"
+ 1966  git push
+ 1967  ks
+ 1968  ls
+ 1969  cd ~
+ 1970  rm -rf /tmp/kit && mkdir /tmp/kit
+ 1971  unzip -q ~/Downloads/istio-nov-2026-lab-kit.zip -d /tmp/kit
+ 1972  cp -r /tmp/kit/istio-nov-2026/. ~/istio-nov-2026/
+ 1973  cd ~/istio-nov-2026
+ 1974  git add -A
+ 1975  git commit -m "Tracing setup script, workbook updates for Day 3 Lab 6"
+ 1976  git push
+ 1977  jegan@tektutor.org:~/istio-nov-2026$ cd ~
+ 1978  rm -rf /tmp/kit && mkdir /tmp/kit
+ 1979  unzip -q ~/Downloads/istio-nov-2026-lab-kit.zip -d /tmp/kit
+ 1980  cp -r /tmp/kit/istio-nov-2026/. ~/istio-nov-2026/
+ 1981  cd ~/istio-nov-2026
+ 1982  git add -A
+ 1983  git commit -m "Tracing setup script, workbook updates for Day 3 Lab 6"
+ 1984  git push
+ 1985  unzip:  cannot find or open /home/jegan/Downloads/istio-nov-2026-lab-kit.zip, /home/jegan/Downloads/istio-nov-2026-lab-kit.zip.zip or /home/jegan/Downloads/istio-nov-2026-lab-kit.zip.ZIP.
+ 1986  cp: cannot stat '/tmp/kit/istio-nov-2026/.': No such file or directory
+ 1987  On branch main
+ 1988  Your branch is up to date with 'origin/main'.
+ 1989  nothing to commit, working tree clean
+ 1990  Everything up-to-date
+ 1991  cd ~
+ 1992  clear
+ 1993  crc start
+ 1994  oc whoami --show-console
+ 1995  sudo add-apt-repository multiverse
+ 1996  sudo apt update
+ 1997  sudo apt install ubuntu-restricted-extras ffmpeg
+ 1998  ifconfig
+ 1999  docker network inspect bridge
+ 2000  docker network create my-network-1 --subnet 10.20.30.0/24
+ 2001  docker network ls
+ 2002  docker network inspect my-network-1
+ 2003  docker run -dit --name c2 --hostname c2 --network=my-network-1 ubuntu:latest /bin/bash
+ 2004  docker rm -rf c2
+ 2005  docker rm -f c2
+ 2006  docker run -dit --name c2 --hostname c2 --network=my-network-1 ubuntu:latest /bin/bash
+ 2007  docker ps
+ 2008  docker inspect c2
+ 2009  docker inspect -f {{.NetworkSettings.Networks.my-network-1.IPAddress}} c2
+ 2010  docker inspect -f "{{.NetworkSettings.Networks.my-network-1.IPAddress}}" c2
+ 2011  docker inspect -f "{{.NetworkSettings.SandboxKey}}" c2
+ 2012  docker inspect -f "{{.NetworkSettings.SandboxID}}" c2
+ 2013  docker inspect -f "{{.NetworkSettings.Networks.my-network-1.IPAddress}}" c2
+ 2014  docker inspect -f "{{.NetworkSettings.Networks.my\-network\-1.IPAddress}}" c2
+ 2015  docker network ls
+ 2016  docker network rename my-network-1 network1
+ 2017  docker network ls
+ 2018  docker network 
+ 2019  docker rm c2 
+ 2020  docker rm -f c2 
+ 2021  docker network rm my-network-1
+ 2022  docker network create net1
+ 2023  docker run -dit --name c2 --hostname c2 --network=net1 ubuntu:latest /bin/bash
+ 2024  docker inspect c2
+ 2025  docker inspect -f "{{.NetworkSettings.Networks.net1.IPAddress}}" c2
+ 2026  docker inspect net1
+ 2027  clear
+ 2028  docker ps
+ 2029  o
+ 2030  clear
+ 2031  docker ps
+ 2032  docker inspect c2 | grep IPA
+ 2033  clear
+ 2034  docker ps
+ 2035  docker rename c2 jegan-ubuntu2
+ 2036  docker rm -f jegan-ubuntu2
+ 2037  clear
+ 2038  docker ps
+ 2039  docker rename c2 jegan-ubuntu2
+ 2040  docker ps
+ 2041  # Deleting a running container gracefully
+ 2042  docker stop jegan-ubuntu1
+ 2043  docker rm jegan-ubuntu1
+ 2044  # Deleting a running container forcibly
+ 2045  docker rm -f jegan-ubuntu2
+ 2046  docker ps -a
+ 2047  clear
+ 2048  docker images
+ 2049  clear
+ 2050  docker ps -a
+ 2051  docker rm -f $(docker ps -aq)
+ 2052  clear
+ 2053  docker ps -a
+ 2054  docker run -d --name jegan-web1 --hostname jegan-web1 nginx:latest 
+ 2055  docker run -d --name jegan-web2 --hostname jegan-web2 nginx:latest 
+ 2056  docker run -d --name jegan-web3 --hostname jegan-web3 nginx:latest 
+ 2057  docker ps
+ 2058  docker inspect jegan-web1 | grep IPA
+ 2059  docker inspect jegan-web2 | grep IPA
+ 2060  docker inspect jegan-web3 | grep IPA
+ 2061  docker run -d --name jegan-lb --hostname jegan-lb -p 8080:80 nginx:latest 
+ 2062  docker rm -f jegan-lb
+ 2063  docker run -d --name jegan-lb --hostname jegan-lb -p 8001:80 nginx:latest 
+ 2064  docker ps
+ 2065  docker exec -it jegan-lb /bin/bash
+ 2066  # Copy nginx.conf file from lb container to local machine
+ 2067  docker cp jegan-lb:/etc/nginx/nginx.conf .
+ 2068  vim nginx.conf 
+ 2069  cat nginx.conf 
+ 2070  docker cp nginx.conf jegan-lb:/etc/nginx/nginx.conf
+ 2071  docker restart jegan-lb
+ 2072  docker ps
+ 2073  echo "Server 1" > index.html
+ 2074  docker cp index.html jegan-web1:/usr/share/nginx/html/index.html
+ 2075  echo "Server 3" > index.html
+ 2076  docker cp index.html jegan-web3:/usr/share/nginx/html/index.html
+ 2077  echo "Server 2" > index.html
+ 2078  docker cp index.html jegan-web2:/usr/share/nginx/html/index.html
+ 2079  docker ps
+ 2080  docker logs jegan-lb
+ 2081  docker ps
+ 2082  docker stop jegan-web2
+ 2083  vim nginx.conf 
+ 2084  history 
+ 2085  history > commands.txt
