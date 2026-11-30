@@ -101,4 +101,4 @@
 </pre>
 
 ## Info - Docker High-Level Architecture
-!(docker)(DockerHighLevelArchitecture.png)
+!(docker)[DockerHighLevelArchitecture.png]
