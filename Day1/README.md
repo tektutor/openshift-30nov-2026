@@ -167,3 +167,4 @@ docker images
 docker pull tektutor/spring-ms:1.0
 docker images
 ```
+<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/43258541-8eed-42b5-9d09-37c9e2f6a6fa" />
