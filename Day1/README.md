@@ -44,3 +44,24 @@
   1. Namespace ( help in isolating one container from others )
   2. Control Groups (CGroups) ( helps in apply resource quota restrictions on container level )
 </pre>
+
+## Info - Container Runtime
+<pre>
+- is a low-level software, that depends on the Linux Kernel Container feature i.e Namespace and Control Groups
+- Container Runtimes helps us manage Container Images & Containers
+- they are not so user-friendly, hence end-user like us normally don't use Container Runtimes
+- examples
+  - cRun
+  - runC
+  - CRI-O
+</pre>
+
+## Info - Container Engine
+<pre>
+- is a high-level software, that depends on Container Runtimes to manage Images and Containers
+- it is very end-user friendly, without knowing Linux kernels internals one can still use Container Engine
+  and manage Images and Container with ease
+- examples
+  - Docker
+  - Podman
+</pre>
