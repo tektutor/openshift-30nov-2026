@@ -136,3 +136,11 @@ docker --version
 docker info
 docker images
 ```
+
+## Lab- Finding docker version details
+```
+docker --version
+docker info
+```
+
+<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/aafc9fba-b98f-4bc4-9fdd-ea6ea2004726" />
