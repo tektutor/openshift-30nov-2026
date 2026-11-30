@@ -217,3 +217,4 @@ docker images | grep ubuntu
 docker image inspect ubuntu:24.04
 ```
 <img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/81f99e8f-7eb2-4e75-a07e-f2dc5185c10b" />
+<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/a2394042-0018-4dc3-ab26-ae9ec26cc843" />
