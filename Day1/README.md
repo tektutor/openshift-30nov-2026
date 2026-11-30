@@ -248,3 +248,11 @@ docker inspect c2
 docker inspect -f {{.Networkings.}} c2
 docker inspect c2 | grep IPA
 ```
+
+## Lab - Renaming a container
+```
+docker ps
+docker rename c2 jegan-ubuntu2
+docker ps 
+```
+<img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/45713ea4-ab87-4eda-94fd-651871ae5da7" />
