@@ -187,3 +187,17 @@ jegan-ubuntu1 - is the hostname of the container
 ubuntu:latest - is the name of the container image, latest is the tag/version of the image
 /bin/bash - we would to launch a bash terminal and run it as the default application inside the container
 </pre>
+
+## Lab - Stopping a running container
+```
+docker ps
+docker stop jegan-ubuntu1
+docker ps
+```
+
+## Lab - Starting a exited container
+```
+docker ps -a
+docker start jegan-ubuntu1
+docker ps
+```
