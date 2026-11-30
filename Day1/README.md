@@ -246,4 +246,5 @@ exit
 
 docker inspect c2
 docker inspect -f {{.Networkings.}} c2
+docker inspect c2 | grep IPA
 ```
