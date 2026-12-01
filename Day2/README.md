@@ -57,6 +57,16 @@
 - Pod - is a logical grouping of related containers
 - Pod - can have one or more containers  
 - Depending on the type of application, there are different types of Controller to manage those application Pods
+- These are different types of applications that can be deployed in Kubernetes
+  - Stateless applications
+  - Stateful applications
+  - Application that handles One time activity
+  - Application that handles recurring activity
+  - Application that runs one instance per Node
+- Kubernetes provides certain features to extend Kubernetes API and/or Kubernetes itself
+  - We can add our own Custom Resource by creating a YAML ( Custom Resource Definition [CRD] )
+  - We can implement Custom Controllers to manage our Custom Resources
+  - Kubernetes Operators - Combination of one or more Custom Resources(CR) + Custom Controllers 
 </pre>
 
 
