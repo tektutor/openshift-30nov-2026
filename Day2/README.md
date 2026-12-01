@@ -365,6 +365,14 @@ ls
 exit
 ```
 
+## Info - Service
+<pre>
+- Service exposes the application externally or internally
+- Service represents a group of load-balanced pods from a single deployment/application
+- LoadBalancing of the pods is supported/taken care by Kuberentes/Openshift kube-proxy
+- Every service gets a stable name and IP addresses, which will never change unless deleted
+</pre>
+
 ## Creating an internal ClusterIP service for nginx deployment
 ```
 oc project jegan
