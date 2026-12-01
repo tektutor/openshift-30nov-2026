@@ -239,6 +239,20 @@ oc describe node/master03.ocp4.palmeto.org
 oc describe node/worker01.ocp4.palmeto.org
 oc describe node/worker02.ocp4.palmeto.org
 oc describe node/worker03.ocp4.palmeto.org
+```
 
+## Lab - Find you have logged in as what user
+```
+oc whoami
+```
+
+## Lab - Finding the API Server REST endpoint url
+```
+oc whoami --show-server
+```
+
+## Lab - Finding the Openshift webconsole url
+```
+oc whoami --show-console
 ```
 
