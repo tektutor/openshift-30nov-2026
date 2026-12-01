@@ -347,3 +347,20 @@ oc describe po/nginx-78667dbbbb-lgf2b
 oc project jegan
 oc get pods -o wide
 ```
+## Lab - Looking into pod logs
+```
+oc project jegan
+oc logs pod/nginx-78667dbbbb-lgf2b
+```
+
+## Lab - Getting inside a pod shell
+```
+oc rsh deploy/nginx
+exit
+
+oc exec -it pod/nginx-78667dbbbb-lgf2b -- /bin/bash
+hostname
+hostname -i
+ls
+exit
+```
