@@ -104,7 +104,6 @@
     - only rootless container images must be used to deploy regular user applications
 </pre>
 
-
 ## Info - Pod
 <pre>
 - is a logical group of multiple containers
@@ -164,3 +163,55 @@
     - Taking etcd database backup every Friday mid-night
 </pre>
 
+## Info - API Server
+<pre>
+- is one of the critical components in Control Plane
+- it is heart and brain of Kubernetes & Openshift
+- all the control plane components they only talk to API Server
+- so communication among other components happens only via API Server
+- API Server is called so because it has
+  - REST APIs for every type of features supported by Kubernetes/Openshift
+- API Server is the only component that has access to etcd database
+- ApI Server runs as a Pod in all master nodes
+</pre>
+
+## Info - etcd database
+<pre>
+- it is a distributed key/value database 
+- it is an independent opensource project, that is used by Kubernetes & Openshift
+- it normally works as a cluster of etcd databases, that knows how to synchronize data from a set of etcd db instances
+- runs as a Pod in all master nodes
+</pre>
+
+## Info - Scheduler
+<pre>
+- is a Pod that runs in all master node
+- it is one of the Control plane component
+- scheduler is responsible to identify a node where a new Pod can run
+- scheduler will send recommendations on where a new Pod can be deployed to API Server via REST call
+- Scheduler gets an event notifications whenever
+  - new pods are created
+  - pod is deleted
+  - pod is updated, etc.,
+</pre>
+
+## Info - Controller Managers 
+<pre>
+- is a Pod that runs in all master node
+- it is one of the Control Plane component
+- it is a collection of many Controllers
+  - Deployment Controller
+  - ReplicaSet Controller
+  - StatefulSet Controller
+  - DaemonSet Controller
+  - Endpoint Controller
+  - Job Controller
+  - CronJob Controller
+  - Ingress Controller
+- controllers are system applications that has unrestricted access
+  to certain type of resources running anywhere in the Kubernetes/Openshift cluster
+- each Controller manages one type of resource
+  - for example
+    - Deployment manages ReplicaSet using Deployment (YAML) as the input
+    - ReplicaSet Controller manages Pods using ReplicaSet(YAML) as the input
+</pre>
