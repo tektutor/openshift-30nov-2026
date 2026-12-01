@@ -148,3 +148,19 @@
     - to deploy a cluster of mysql pods
 </pre>
 
+## Info - Job
+<pre>
+- is a YAML resource stored in etcd database
+- it is useful to deploy application pods that does some one-time activities and stop ( marks as Completed )
+- example
+  - taking backup of etcd database
+</pre>
+
+## Info - CronJob
+<pre>
+- is a YAML resoure stored in etcd database
+- it is useful to deploy applications that runs in recurring fashion to do a one-time activity
+  - for example
+    - Taking etcd database backup every Friday mid-night
+</pre>
+
