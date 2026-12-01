@@ -272,6 +272,14 @@ oc new-project jegan
 
 ## Lab - Listing all projects in Openshift
 ```
+oc get projects
+oc get project
+```
 
+## Lab - Deleting a project ( Kindly ensure you are only deleting your project )
+When project is delete, all the resources under project automatically, there is no
+way to recover it once deleted.
+```
+oc delete project jegan
 ```
 
