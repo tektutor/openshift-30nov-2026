@@ -365,6 +365,29 @@ ls
 exit
 ```
 
+## Creating an internal ClusterIP service for nginx deployment
+```
+oc project jegan
+oc get deploy
+oc expose deploy/nginx --type=ClusterIP --port=8080
+
+oc get services
+oc get service
+oc get svc
+
+oc describe svc/nginx
+
+# Testing the internal service, we need to deploy a test pod
+oc create deploy hello --image=image-registry.openshift-image-registry.svc:5000/openshift/hello:1.0
+
+oc get pods
+
+# Get inside the hello test pod that has curl installed in it
+oc rsh deploy/hello
+curl http://nginx:8080
+curl http://<service-name>:<service-port>
+```
+
 ## Demo - Getting inside a node shell
 ```
 oc debug node/worker01.ocp4.palmeto.org
