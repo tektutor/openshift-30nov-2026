@@ -84,7 +84,7 @@
   - S2I ( Deploying application from Source code )
   - BuildConfig
   - Build
-  - ImageStream ( Folder inside Internal 
+  - ImageStream ( Folder inside Internal Container Registry that stores several version of one type of Container Image )
 - Differences between Kubernetes & Openshift
   - Kubernetes is lenient when it comes to security
   - Openshift is strict in terms of security, it enforces the best practices are followed
