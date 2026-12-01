@@ -216,6 +216,14 @@
     - ReplicaSet Controller manages Pods using ReplicaSet(YAML) as the input
 </pre>
 
+# Info - Openshift Cluster Overview
+<pre>
+- Cluster is a group of many Servers/machines (node)
+- Each Node is a Linux machine
+- We need to create atleast 3 masters and any number of worker nodes
+- together all the master nodes and worker nodes forms the Cluster
+</pre>
+
 # Lab - Login to your Openshift cluster form CLI
 ```
 # Server 1
@@ -254,5 +262,16 @@ oc whoami --show-server
 ## Lab - Finding the Openshift webconsole url
 ```
 oc whoami --show-console
+```
+
+## Lab - Creating a new project in Openshift
+Replace 'jegan' with your name
+```
+oc new-project jegan
+```
+
+## Lab - Listing all projects in Openshift
+```
+
 ```
 
