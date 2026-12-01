@@ -223,14 +223,22 @@ oc login -u kubeadmin -p AR3IT-vpADW-fPNeV-pfTxP https://api.ocp4.palmeto.org:64
 
 # Server 2
 oc login -u kubeadmin -p svLca-YIuun-vBRV6-r35nG https://api.ocp4.palmeto.org:6443 --insecure-skip-tls-verify=true
-
 ```
 
 ## Lab - Listing the nodes in your Openshift cluster
 ```
 oc get nodes
 oc get nodes -o wide
+```
 
+## Lab - Finding more details about a node
+```
+oc describe node/master01.ocp4.palmeto.org
+oc describe node/master02.ocp4.palmeto.org
+oc describe node/master03.ocp4.palmeto.org
+oc describe node/worker01.ocp4.palmeto.org
+oc describe node/worker02.ocp4.palmeto.org
+oc describe node/worker03.ocp4.palmeto.org
 
 ```
 
