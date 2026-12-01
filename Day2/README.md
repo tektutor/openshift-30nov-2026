@@ -410,3 +410,14 @@ hostname -i
 ls
 exit
 ```
+
+## Lab - Port forward
+```
+# Terminal 1
+oc port-forward pod/nginx-f58b88bc4-jzv59 9080:8080
+
+# Terminal 2
+curl http://localhost:9080
+
+# Once you have tested, go back to Terminal 1 and hit Ctrl +C to stop
+```
