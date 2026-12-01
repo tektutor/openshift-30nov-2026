@@ -364,3 +364,17 @@ hostname -i
 ls
 exit
 ```
+
+## Demo - Getting inside a node shell
+```
+oc debug node/worker01.ocp4.palmeto.org
+chroot /host
+
+crictl images
+crictl ps
+
+hostname
+hostname -i
+ls
+exit
+```
