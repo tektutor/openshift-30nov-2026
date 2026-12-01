@@ -333,3 +333,11 @@ oc explain deployment
 oc explain replicaset
 oc explain pod
 ```
+
+## Lab - Finding more details about deployment, replicaset and pods ( Useful while troubleshooting )
+```
+oc describe project/jegan
+oc describe deploy/nginx
+oc describe rs/nginx-78667dbbbb
+oc describe po/nginx-78667dbbbb-lgf2b
+```
