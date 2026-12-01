@@ -276,6 +276,17 @@ oc get projects
 oc get project
 ```
 
+## Lab - Switching between projects
+```
+oc project default
+oc project jegan
+```
+
+## Lab - Finding the current active project
+```
+oc project
+```
+
 ## Lab - Deleting a project ( Kindly ensure you are only deleting your project )
 When project is delete, all the resources under project automatically, there is no
 way to recover it once deleted.
