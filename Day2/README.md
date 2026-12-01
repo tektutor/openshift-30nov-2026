@@ -1,1 +1,67 @@
 # Day 2
+
+## Info - Container Orchestration Platform Overview
+<pre>
+- the main motivation to use Container Orchestration Platform is High Availability features
+- it provides in-built
+  - monitoring
+  - load-balancing
+  - scale up/down
+  - rolling update
+  - rollback
+  - ways to expose your explain to internal applications or for external access
+  - ways to integrate multiple services
+  - self-healing your applications
+  - CI/CD
+- examples
+  - Docker SWARM
+  - Kubernetes
+  - Red Hat Openshift
+  - eks
+  - aks
+  - Rancher
+  - ROSA
+  - ARO
+</pre>
+
+## Info - Docker SWARM
+<pre>
+- Docker Inc's native Container Orchestration Platform
+- it only support Docker containerized application workloads
+- it is very easy to setup & learn
+- very light-weight and friendly
+- ideal for learning, Dev/QA environment
+- not production-grade
+</pre>
+
+# Info - Kubernetes
+<pre>
+- This is a robust Container Orchestration Platform from Google
+- Developed in Golang and used within Google in the name borg
+- After several years of use within Google, they donated the project to Cloud Native Cloud Foundation (CNCF),
+  hence Kubernetes has become an opensource project ever since
+- it is primarily command-line only
+- it works as a cluster of many servers, and each server is called as a Node
+- there are two types of Nodes
+  1. Master
+  2. Worker
+- Control Plane Components only runs in the master node
+  1. API Server
+  2. etcd key/value datastore
+  3. Scheduler
+  4. Controller Managers ( Collection of many controllers )
+- Control Plane components is the one which provide the Container Orchestration Platform features
+- Control Plane managed user applications running on Worker nodes
+- Optionally, master nodes can also be configured to run user applications
+- Application are deployed as Pods
+- Pod - is a logical grouping of related containers
+- Pod - can have one or more containers  
+- Depending on the type of application, there are different types of Controller to manage those application Pods
+</pre>
+
+
+# Info - Red Hat Openshift
+<pre>
+  
+</pre>
+
