@@ -69,9 +69,19 @@
   - Kubernetes Operators - Combination of one or more Custom Resources(CR) + Custom Controllers 
 </pre>
 
-
 # Info - Red Hat Openshift
 <pre>
-  
+- is Red Hat's distribution of Kubernetes
+- Openshift is developed on top of Google opensource Kubernetes with many additional useful features
+- Openshift add the below features on top of Kubernetes
+  - User Management
+  - Web Console
+  - Internal Image Registry
+  - Project
+  - Route
+  - S2I ( Deploying application from Source code )
+  - BuildConfig
+  - Build
+  - ImageStream
 </pre>
 
