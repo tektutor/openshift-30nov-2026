@@ -104,3 +104,47 @@
     - only rootless container images must be used to deploy regular user applications
 </pre>
 
+
+## Info - Pod
+<pre>
+- is a logical group of multiple containers
+- applications in Kubernetes & Openshift are deployed as Pods
+- Pod is the smallest unit that can be deployed within K8s & Openshift
+- Pod is a YAML stored in the etcd database
+</pre>
+
+## Info - ReplicaSet
+<pre>
+- In case the Pod is running a stateless application, then ReplicaSet is used to capture
+  - how many Pod instances should be running
+  - which container image must be used to deploy the user-application
+- Replicaset is a YAML file or resource stored in etcd database
+</pre>
+
+## Info - Deployment
+<pre>
+- In case of Stateless application, Deployment is used to capture
+  - name of the application
+  - Desired number of Pod that be created & running
+- this is a YAML file or resource stored in the etcd database
+</pre>
+
+## Info - DaemonSet
+<pre>
+- it is a YAML file or resource stored in the etcd database
+- this type of application will create one pod per node
+- this is useful to deploy system pods that does some special activities like
+  - supporting service discovery ( coredns )
+  - collecting performance metrics ( prometheus )
+  - providing load-balancing of Pods ( kube-proxy )
+- regular user-applications will almost never require or use this type of applications
+</pre>
+
+## Info - StatefulSet
+<pre>
+- it is a YAML file or resource stored in etcd database
+- this is used to deploy stateful applications
+  - for example
+    - to deploy a cluster of mysql pods
+</pre>
+
