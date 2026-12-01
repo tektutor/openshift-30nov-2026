@@ -325,3 +325,11 @@ List multiples resource with one command
 ```
 oc get deploy,rs,po
 ```
+
+## Lab - Using explain to find details about any Kubernetes/Openshift resource
+```
+oc project jegan
+oc explain deployment
+oc explain replicaset
+oc explain pod
+```
