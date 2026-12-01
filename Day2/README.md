@@ -73,6 +73,7 @@
 <pre>
 - is Red Hat's distribution of Kubernetes
 - Openshift is developed on top of Google opensource Kubernetes with many additional useful features
+- Openshift support pretty much all the features of Kubernetes + many addition features
 - Openshift add the below features on top of Kubernetes
   - User Management
   - Web Console
@@ -83,5 +84,22 @@
   - BuildConfig
   - Build
   - ImageStream
+- Differences between Kubernetes & Openshift
+  - Kubernetes is lenient when it comes to security
+  - Openshift is strict in terms of security, it enforces the best practices are followed
+  - In Kubernetes Master & Workers Nodes
+    - we can install any Linux distribution ( Ubuntu, Fedora, RHEL, SUSE, etc., )
+    - Kubernetes supports any Container Runtime that implements CRI (Container Runtime Interface)
+  - In Openshift Master Node
+    - Only Red Hat Enterprise Core OS (RHCOS) operating system is supported
+  - In Openshift Worker Node
+    - Either Red Hat Enterprise Linux ( RHEL ) or RHCOS can be installed, however RHCOS is recommended
+  - RHCOS
+    - is a immutable OS that enforces most best practices are followed
+    - ports from 0-1024 are reserved for Openshift's internal use, hence our applications can't these ports
+    - some folders are considered read-only in RHCOS, for example /var, /bin, /usr/bin, etc.,
+    - all applications are allowed to run as non-root only, only some special applications are allowed to run as
+      root user
+    - only rootless container images must be used to deploy regular user applications
 </pre>
 
