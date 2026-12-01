@@ -347,3 +347,14 @@ docker logs jegan-lb
 <img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/a62ec96c-06ca-4250-be89-d99b82bcb712" />
 <img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/04828987-0ad7-487e-9879-e8f2901dbe07" />
 <img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/84c16250-af9e-4609-8241-d21d79f51caf" />
+
+## Lab - Volume Mounting
+```
+mkdir -p ~/nginx
+docker run -d --name jegan-nginx1 --hostname jegan-nginx1 -v ~/nginx:/usr/share/nginx/html nginx:latest
+echo "Nginx Web Server works !" > ~/nginx/index.html
+docker inspect jegan-nginx1 | grep IPA
+curl http://172.17.0.2:80
+echo "Nginx works !" > ~/nginx/index.html
+curl http://172.17.0.2:80
+```
