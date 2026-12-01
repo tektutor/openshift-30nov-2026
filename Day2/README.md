@@ -294,3 +294,34 @@ way to recover it once deleted.
 oc delete project jegan
 ```
 
+## Lab - Deploying nginx web server in imperative style 
+```
+oc project jegan
+oc create deploy nginx --image=image-registry.openshift-image-registry.svc:5000/openshift/bitnami-nginx:1.25 --replicas=3
+```
+
+List the deployments in your project
+```
+oc get deployments
+oc get deployment
+oc get deploy
+```
+
+List the replicasets in your project
+```
+oc get replicasets
+oc get replicaset
+oc get rs
+```
+
+List all the pods in your project
+```
+oc get pods
+oc get pod
+oc get po
+```
+
+List multiples resource with one command
+```
+oc get deploy,rs,po
+```
