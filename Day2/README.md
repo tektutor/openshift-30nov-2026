@@ -386,6 +386,7 @@ oc get pods
 oc rsh deploy/hello
 curl http://nginx:8080
 curl http://<service-name>:<service-port>
+exit
 ```
 
 ## Demo - Getting inside a node shell
