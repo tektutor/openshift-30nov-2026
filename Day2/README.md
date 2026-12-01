@@ -72,6 +72,7 @@
 # Info - Red Hat Openshift
 <pre>
 - is Red Hat's distribution of Kubernetes
+- is an Enterprise Licensed project
 - Openshift is developed on top of Google opensource Kubernetes with many additional useful features
 - Openshift support pretty much all the features of Kubernetes + many addition features
 - Openshift add the below features on top of Kubernetes
@@ -83,7 +84,7 @@
   - S2I ( Deploying application from Source code )
   - BuildConfig
   - Build
-  - ImageStream
+  - ImageStream ( Folder inside Internal 
 - Differences between Kubernetes & Openshift
   - Kubernetes is lenient when it comes to security
   - Openshift is strict in terms of security, it enforces the best practices are followed
