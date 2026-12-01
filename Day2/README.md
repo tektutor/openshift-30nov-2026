@@ -341,3 +341,9 @@ oc describe deploy/nginx
 oc describe rs/nginx-78667dbbbb
 oc describe po/nginx-78667dbbbb-lgf2b
 ```
+
+## Lab - Finding the IP address and the node where your pods are running
+```
+oc project jegan
+oc get pods -o wide
+```
