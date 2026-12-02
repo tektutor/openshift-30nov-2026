@@ -61,3 +61,4 @@ oc apply -f nginx-nodeport-svc.yml
 
 curl http://worker01.ocp4.palmeto.org:31164
 ```
+
