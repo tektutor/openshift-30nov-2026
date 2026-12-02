@@ -48,3 +48,16 @@ oc get route
 
 curl http://nginx-jegan.apps.ocp4.palmeto.org/
 ```
+
+## Lab - Creating external NodePort service in declarative style
+```
+oc project jegan
+oc delete -f nginx-clusterip-svc.yml
+
+oc expose deploy/nginx --type=NodePort --port=8080 --dry-run=client -o yaml
+oc expose deploy/nginx --type=NodePort --port=8080 --dry-run=client -o yaml > nginx-nodeport-svc.yml
+
+oc apply -f nginx-nodeport-svc.yml
+
+curl http://nginx-jegan.apps.ocp4.palmeto.org/
+```
