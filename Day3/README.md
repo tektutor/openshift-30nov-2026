@@ -62,3 +62,17 @@ oc apply -f nginx-nodeport-svc.yml
 curl http://worker01.ocp4.palmeto.org:31164
 ```
 
+## Lab - Creating external LoadBalancer service in declarative style
+```
+oc project jegan
+oc delete -f nginx-nodeport-svc.yml
+
+oc expose deploy/nginx --type=LoadBalancer --port=8080 --dry-run=client -o yaml
+oc expose deploy/nginx --type=LoadBalancer --port=8080 --dry-run=client -o yaml > nginx-lb-svc.yml
+
+oc apply -f nginx-lb-svc.yml
+oc get svc
+
+curl http://192.168.100.50:8080
+```
+
