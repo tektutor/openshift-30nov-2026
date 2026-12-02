@@ -13,5 +13,5 @@ spec:
   - ReadWriteOnce  # All the pods from a single node in the openshift cluster can read & write this external storage
   persistentVolumeReclaimPolicy: Retain
   nfs:
-    server: 192.168.11.201  # In case you are working on second server, you need to change this to 192.168.11.202
+    server: 192.168.2.201  # In case you are working on second server, you need to change this to 192.168.11.202
     path: /var/nfs/jegan/mysql  # Replace jegan with your linux user
