@@ -8,3 +8,41 @@ oc whoami --show-server
 
 # Right click on the webconsole url and login with 
 ```
+
+## Lab - Deploying nginx into Openshift in the declarative style
+```
+oc get is/bitnami-nginx -n openshift
+
+oc create deploy nginx --image=image-registry.openshift-image-registry.svc:5000/openshift/bitnami-nginx:1.25 --replicas=3 --dry-run=client -o yaml
+
+oc create deploy nginx --image=image-registry.openshift-image-registry.svc:5000/openshift/bitnami-nginx:1.25 --replicas=3 --dry-run=client -o yaml > nginx-deploy.yml
+
+oc delete project jegan
+oc new-project jegan
+
+oc apply -f nginx-deploy.yml
+oc get deploy,rs,po
+```
+
+## Lab - Creating a ClusterIP Internal Service for nginx deployment in declarative style
+```
+oc project jegan
+oc get deploy
+
+oc expose deploy/nginx --type=ClusterIP --port=8080 --dry-run=client -o yaml
+oc expose deploy/nginx --type=ClusterIP --port=8080 --dry-run=client -o yaml > nginx-clusterip-svc.yml
+
+oc apply -f nginx-clusterip-svc.yml
+oc get svc
+oc describe svc/nginx
+```
+
+## Lab - Creating a route in declarative style
+```
+oc project jegan
+oc expose svc/nginx --dry-run=client -o yaml
+oc expose svc/nginx --dry-run=client -o yaml > nginx-route.yml
+
+oc apply -f nginx-route.yml
+oc get route
+```
