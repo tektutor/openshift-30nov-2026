@@ -59,5 +59,5 @@ oc expose deploy/nginx --type=NodePort --port=8080 --dry-run=client -o yaml > ng
 
 oc apply -f nginx-nodeport-svc.yml
 
-curl http://nginx-jegan.apps.ocp4.palmeto.org/
+curl http://worker01.ocp4.palmeto.org:31164
 ```
