@@ -74,5 +74,6 @@ oc apply -f nginx-lb-svc.yml
 oc get svc
 
 curl http://192.168.100.50:8080
+curl http://<loadbalancer-service-external-ip>:<service-port>
 ```
 
