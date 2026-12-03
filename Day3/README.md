@@ -1,5 +1,12 @@
 # Day 3
 
+## Lab - Cloning TekTutor Training Repository
+```
+cd ~
+git clone https://github.com/tektutor/openshift-30nov-2026.git
+cd openshift-30nov-2026
+```
+
 ## Lab - Launching Openshift webconsole on your Cloud machine web browser
 ```
 cat ~/openshift.txt
