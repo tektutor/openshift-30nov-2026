@@ -29,3 +29,18 @@
     - It also creates a service of your application deployment
     - You may to create a Route manually to access the application
 </pre>
+
+## Lab - Deploying a Java SpringBoot application using S2I docker strategy
+```
+oc delete project/jegan
+oc new-project jegan
+oc new-app --name=spring-microservice https://github.com/tektutor/spring-ms.git --strategy=docker
+
+oc expose svc/spring-microservice
+
+oc logs -f bc/spring-microservice
+
+oc get pods
+oc get route
+curl http://spring-ms-jegan.apps.ocp4.palmeto.org
+```
