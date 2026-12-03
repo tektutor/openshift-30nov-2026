@@ -118,6 +118,8 @@ cd Day3/wordpress-with-configmaps-and-secrets
 
 # Before you deploying, ensure the below files are customized
 # replace NFS server IP with your server IP in mysql-pv.yml and wordpress-pv.yml
+# check the nfs path reserved for you using command showmount -e | grep jegan
+# ensure only the correct NFS path is updated in the mysql-pv.yml and wordpress-pv.yml
 # replace 'jegan' with your name in the below files
 # mysql-pv.yml, mysql-pvc.yml, mysql-deploy.yml wordpress-pv.yml, wordpress-pvc.yml, wordpress-deploy.yml
 
