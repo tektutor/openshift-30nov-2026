@@ -125,5 +125,9 @@ cd Day3/wordpress-with-configmaps-and-secrets
 oc get pods
 # Look for line in the log ready for connection
 oc logs mysql-6dbc55856c-mvckp
+
+# Look for line that says "Installing Wordpress", "Wordpress setup finished"
 oc logs wordpress-b796676bf-g8m4v
+
+# 
 ```
