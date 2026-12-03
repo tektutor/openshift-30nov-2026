@@ -44,3 +44,8 @@ oc get pods
 oc get route
 curl http://spring-ms-jegan.apps.ocp4.palmeto.org
 ```
+
+## Info - Try to deploy this DotNet application
+<pre>
+https://piotrminkowski.com/2025/11/17/running-net-apps-on-openshift/
+</pre>
