@@ -132,5 +132,6 @@ oc logs mysql-6dbc55856c-mvckp
 # Look for line that says "Installing Wordpress", "Wordpress setup finished"
 oc logs wordpress-b796676bf-g8m4v
 
-# 
+# In case, your wordpress and/or mysql is not running/working, you need to undeploy.sh, fix the issues in yml files
+# and deploy.sh
 ```
