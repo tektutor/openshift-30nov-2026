@@ -123,6 +123,7 @@ cd Day3/wordpress-with-configmaps-and-secrets
 # replace 'jegan' with your name in the below files
 # mysql-pv.yml, mysql-pvc.yml, mysql-deploy.yml wordpress-pv.yml, wordpress-pvc.yml, wordpress-deploy.yml
 
+showmount -e | grep jegan
 ./deploy.sh
 oc get pods
 # Look for line in the log ready for connection
