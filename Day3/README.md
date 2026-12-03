@@ -108,3 +108,22 @@ curl http://<loadbalancer-service-external-ip>:<service-port>
 - Openshift Storage Controller, will scan the cluster looking for matching PV as per the PVC specifications mentioned
   in the PVC, if storage controller finds a matching PV for a PVC, then it will let the PVC go and claim and use it
 </pre>
+
+## Lab - Deploying multipod wordpress and mysql into Openshift using declarative approach
+Assuming you have already cloned the TekTutor training repository for this training
+```
+cd ~/openshift-30nov-2026
+git pull
+cd Day3/wordpress-with-configmaps-and-secrets
+
+# Before you deploying, ensure the below files are customized
+# replace NFS server IP with your server IP in mysql-pv.yml and wordpress-pv.yml
+# replace 'jegan' with your name in the below files
+# mysql-pv.yml, mysql-pvc.yml, mysql-deploy.yml wordpress-pv.yml, wordpress-pvc.yml, wordpress-deploy.yml
+
+./deploy.sh
+oc get pods
+# Look for line in the log ready for connection
+oc logs mysql-6dbc55856c-mvckp
+oc logs wordpress-b796676bf-g8m4v
+```
