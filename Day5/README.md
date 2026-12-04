@@ -78,7 +78,7 @@ oc apply -f network-policy.yml
 ```
 Let's verify 
 ```
-oc exec frontend --curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web:8080 # 200
-oc exec other    --curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web:8080 # 000 should timeout after 3 seconds
+oc exec frontend -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web:8080 # 200
+oc exec other    -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web:8080 # 000 should timeout after 3 seconds
 
 ```
