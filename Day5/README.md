@@ -192,3 +192,43 @@ oc exec -n jegan-qa intruder -- curl $T $URL # 000 ( correct project, wrong labe
 
 oc exec -n jegan  frontend   -- curl $T https://www.redhat.com  # 000 (egress blocked)
 ```
+
+## Lab - Allow all policy
+```
+cat > allow-all.yml <<'EOF'
+# Allow all incoming traffic to every pod in the project
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-all-ingress
+  namespace: jegan
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  ingress:
+  - {}
+---
+# Allow all outgoing traffic from every pod in the project
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-all-egress
+  namespace: jegan
+spec:
+  podSelector: {}
+  policyTypes:
+  - Egress
+  egress:
+  - {}
+EOF
+```
+
+Apply and test it
+```
+oc apply --validate=strict -f allow-all.yml
+
+oc exec -n jegan other -- curl -s -o /dev/null -w "%{httpd_code}\n" -m 3 http://web.jegan.svc:8080 #200
+oc exec -n jegan-qa intruder -- curl -s -o /dev/null -w "%{httpd_code}\n" -m 3 http://web.jegan.svc:8080 # 200
+oc exec -n jegan frontend -- curl -s -o /dev/null -w "%{httpd_code}\n" -m 3 http://web.jegan.svc:8080 # 200 or 301
+```
