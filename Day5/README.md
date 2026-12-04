@@ -132,7 +132,8 @@ spec:
     - namespaceSelector:
         matchLabels:
           kubernetes.io/metadata.name: jegan-qa
-        podSelector:
+      podSelector:
+        matchLabels:
           app: tester
     ports:
     - protocol: TCP
