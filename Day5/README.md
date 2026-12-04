@@ -262,6 +262,9 @@ oc run outsider --image=registry.access.redhat.com/ubi9/ubi-minimal \
   -n jegan-dev -- sleep infinity
 oc project jegan
 
+# Make sure you delete the existing allow all ingress and egress
+oc delete networkpolicy allow-all-ingress allow-all-egress -n jegan
+
 U=http://web.jegan.svc:8080
 oc exec -n jegan-qa tester -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 $U # 200
 oc exec -n jegan-qa intruder -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 $U # 200
