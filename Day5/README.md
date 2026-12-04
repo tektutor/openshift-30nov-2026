@@ -170,3 +170,23 @@ spec:
       port: 5353
 EOF
 ```
+
+Apply it
+```
+oc apply --dry-run=client -f multi-rule-policy.yml
+oc apply -f multi-rule-policy.yml
+```
+
+Test it
+```
+URL=http://web.jegan.svc:8080
+T='-s -o /dev/null -w %{http_code}\n -m 3'
+
+oc exec -n jegan frontend    -- curl $T $URL # 200 (rule 1)
+oc exec -n jegan admin       -- curl $T $URL # 200 (rule 1)
+oc exec -n jegan other       -- curl $T $URL # 000 (no rule)
+oc exec -n jegan-qa tester   -- curl $T $URL # 200 (rule 2)
+oc exec -n jegan-qa intruder -- curl $T $URL # 000 ( correct project, wrong label )
+
+oc exec -n jegan  frontend   -- curl $T https://www.redhat.com  # 000 (egress blocked)
+```
