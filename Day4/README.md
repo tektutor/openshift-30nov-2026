@@ -232,7 +232,7 @@ vault write auth/ocp/role/shop-app \
 cd ~/openshift-30nov-2026
 git pull
 cd Day4/vault-to-secrets
-oc apply -f vault-eso-shop.yml
+oc apply -f vault-2-secret.yml
 oc get secretstore,externalsecret -n shop
 oc get secret shop-db-credentials -n shop
 oc extract secret/shop-db-credentials -n shop --to=-
