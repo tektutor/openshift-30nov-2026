@@ -81,3 +81,31 @@ oc get route
 # Replace the below url with your route url
 curl -k https://training-jegan.apps.ocp4.palmeto.org
 ```
+
+## Lab - Finding the base domain of your openshift cluster
+```
+oc get dns cluster -o jsonpath='{.spec.baseDomain}'
+```
+
+## Lab - Finding the Application domain of your openshift cluster
+```
+oc get ingresses.config.openshift.io cluster -o jsonpath='{.spec.domain}'
+```
+
+## Info - Ingress
+<pre>
+- is not a service
+- is a forwarding rules
+- these rules are picked by the Ingress Controller and it configures the Load Balancer with the rules defined in Ingress
+- Hence, there are 3 pieces related to an Ingress
+  1. Ingress rule ( defined by dev team )
+  2. Ingress Controller ( deployed by Platform Engineering Team at the time of installing Openshift )
+     - It can be
+       - HAProxy Ingress Controller
+       - Nginx Ingress Controller
+       - F5 Ingress Controller
+  3. LoadBalancer ( deployed by Platform Engineering Team at the time of installing Openshift )
+     - HAProxy
+     - Nginx
+     - F5
+</pre>
