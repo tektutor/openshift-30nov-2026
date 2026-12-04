@@ -1,15 +1,15 @@
 # ---------------------------------------------------------------------------
-
+ 
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: training-configs
 data:
   db_service_name: "mysql"
-  db_name: "trainings"
-
+  db_name: "tektutor"
+ 
 ---
-
+ 
 apiVersion: v1
 kind: Secret
 metadata:
@@ -18,11 +18,11 @@ type: Opaque
 stringData:
   username: "root"
   password: "root@123"
-
+ 
 # ======================= MySQL =============================================
-
+ 
 ---
-
+ 
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -33,21 +33,21 @@ data:
     mysql -u "$MARIADB_ROOT_USER" -p"$MARIADB_ROOT_PASSWORD" <<EOSQL
     CREATE DATABASE IF NOT EXISTS ${MARIADB_DATABASE};
     USE ${MARIADB_DATABASE};
-
+ 
     CREATE TABLE IF NOT EXISTS trainings (
       id            INT          NOT NULL,
       training_name VARCHAR(300) NULL,
       PRIMARY KEY (id)
     );
-
+ 
     INSERT IGNORE INTO trainings (id, training_name) VALUES
       (1, 'DevOps'),
       (2, 'Red Hat OpenShift'),
       (3, 'Ansible');
     EOSQL
-
+ 
 ---
-
+ 
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -63,11 +63,11 @@ spec:
   - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain
   nfs:
-    server: 192.168.2.201  # In case you are working on second server, you need to change this to 192.168.2.202
+    server: 192.168.2.202  # In case you are working on first server, you need to change this to 192.168.2.201
     path: /var/nfs/jegan/mysql  # Replace jegan with your linux user
-
+ 
 ---
-
+ 
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -83,9 +83,9 @@ spec:
   resources:
     requests:
       storage: 100Mi
-
+ 
 ---
-
+ 
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -143,9 +143,9 @@ spec:
             port: 3306
           initialDelaySeconds: 15
           periodSeconds: 10
-
+ 
 ---
-
+ 
 apiVersion: v1
 kind: Service
 metadata:
@@ -159,11 +159,11 @@ spec:
   - name: mysql
     port: 3306
     targetPort: 3306
-
+ 
 # ======================= Training app (S2I) ================================
-
+ 
 ---
-
+ 
 apiVersion: image.openshift.io/v1
 kind: ImageStream
 metadata:
@@ -173,9 +173,9 @@ metadata:
 spec:
   lookupPolicy:
     local: true   # Lets the Deployment use "training:latest" directly
-
+ 
 ---
-
+ 
 apiVersion: build.openshift.io/v1
 kind: BuildConfig
 metadata:
@@ -196,9 +196,9 @@ spec:
       kind: ImageStreamTag
       name: training:latest   # Pushed to the internal registry
   # No triggers: a binary build starts only when you run "oc start-build"
-
+ 
 ---
-
+ 
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -224,34 +224,34 @@ spec:
         name: training
         ports:
         - containerPort: 8090
-
+ 
         env:
         - name: USERNAME
           valueFrom:
             secretKeyRef:
               name: training-secrets
               key: username
-
+ 
         - name: PASSWORD
           valueFrom:
             secretKeyRef:
               name: training-secrets
               key: password
-
+ 
         - name: DBNAME
           valueFrom:
             configMapKeyRef:
               name: training-configs
               key: db_name
-
+ 
         - name: DB_SERVICE_NAME
           valueFrom:
             configMapKeyRef:
               name: training-configs
               key: db_service_name
-
+ 
 ---
-
+ 
 apiVersion: v1
 kind: Service
 metadata:
@@ -267,9 +267,9 @@ spec:
   selector:
     app: training     # Must match the pod labels in the Deployment
   type: ClusterIP
-
+ 
 ---
-
+ 
 apiVersion: route.openshift.io/v1
 kind: Route
 metadata:
@@ -286,3 +286,4 @@ spec:
   tls:
     termination: edge                       # Router ends TLS, then sends plain HTTP to the pods
     insecureEdgeTerminationPolicy: Redirect # http:// requests get redirected to https://
+ 
