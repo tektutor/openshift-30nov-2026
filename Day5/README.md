@@ -228,7 +228,7 @@ Apply and test it
 ```
 oc apply --validate=strict -f allow-all.yml
 
-oc exec -n jegan other -- curl -s -o /dev/null -w "%{httpd_code}\n" -m 3 http://web.jegan.svc:8080 #200
-oc exec -n jegan-qa intruder -- curl -s -o /dev/null -w "%{httpd_code}\n" -m 3 http://web.jegan.svc:8080 # 200
-oc exec -n jegan frontend -- curl -s -o /dev/null -w "%{httpd_code}\n" -m 3 http://web.jegan.svc:8080 # 200 or 301
+oc exec -n jegan other -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web.jegan.svc:8080 #200
+oc exec -n jegan-qa intruder -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web.jegan.svc:8080 # 200
+oc exec -n jegan frontend -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web.jegan.svc:8080 # 200 or 301
 ```
