@@ -80,5 +80,93 @@ Let's verify
 ```
 oc exec frontend -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web:8080 # 200
 oc exec other    -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web:8080 # 000 should timeout after 3 seconds
+```
 
+## Lab - Policy with multiple rules
+
+Let's create some pods
+```
+oc run admin --image=registry.access.redhat.com/ubi9/ubi-minimal \
+  --labels=app=admin -n jegan -- sleep infinity
+
+oc new-project jegan-qa
+oc run tester --image=registry.access.redhat.com/ubi9/ubi-minimal \
+  -- labels=app=tester -n jegan-qa -- sleep infinity
+oc run intruder --image=registry.access.redhat.com/ubi9/ubi-minimal \
+   -- labels=app=intruder -n jegan-qa -- sleep infinity
+
+
+oc project jegan
+oc delete networkpolicy allow-frontend-to-web
+```
+
+Let's write some new network policies
+```
+cat > multi-rule-policy.yml <<'EOF'
+# Ingress for web: two rules, combined with OR
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web-ingress-rules
+  namespace: jegan
+spec:
+  podSelector:
+    matchLabels:
+      app: web
+  policyTypes:
+  - Ingress
+  ingress:
+  # Rule 1: frontend OR admin pods in this project, port 8080
+  - from:
+    - podSelector:
+        matchLabels:
+          app: frontend
+    - podSelector:
+        matchLabels:
+           app: admin
+    ports:
+    - protocol: TCP
+      port: 8080
+  # Rule 2: only tester pods in the jegan-qa project (AND)
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: jegan-qa
+        podSelector:
+          app: tester
+    ports:
+    - protocol: TCP
+      port: 8080
+---
+# Egress for frontend: it may reach web and DNS only
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: frontend-egress-rules
+  namespace: jegan
+spec:
+  podSelector:
+    matchLabels:
+      app: frontend
+  policyTypes:
+  - Egress
+  # Rule 1: web pods on 8080
+  - to:
+    - podSelector:
+        matchLabels:
+          app: web
+    ports:
+    - protocol: TCP
+      port: 8080
+  # Rule 2: Cluster DNS
+  - to:
+    - namespaceSelector:
+       matchLabels:
+         kubernetes.io/metadata.name: openshift-dns
+    port:
+    - protocol: UDP
+      port: 5353
+    - protocol: TCP
+      port: 5353
+EOF
 ```
