@@ -1,0 +1,1216 @@
+  469  clear
+  470  oc exec -n $NS deploy/transfer-v1 -c transfer --   grep -c 'skipped ({r.status_code})' /opt/app-root/src/transfer.py
+  471  cd ~/istio-nov-2026/Day2/labs/08-circuit-breaking
+  472  for i in 1 2 3 4 5 6; do send & done; wait
+  473  clear
+  474  cd ~/istio-nov-2026
+  475  git pull
+  476  git log --oneline -1                     # must show 2b2e2d5
+  477  grep -c 'skipped ({r.status_code})' Day1/netbanking-lab/app/transfer.py   # must print 1
+  478  cd Day1/netbanking-lab
+  479  oc start-build netbanking --from-dir=app --follow -n $NS
+  480  oc get builds -n $NS | tail -1           # newest build must say Complete
+  481  oc rollout restart deploy/transfer-v1 -n $NS
+  482  oc rollout status deploy/transfer-v1 -n $NS
+  483  oc exec -n $NS deploy/transfer-v1 -c transfer --   grep -c 'skipped ({r.status_code})' /opt/app-root/src/transfer.py      # must print 1
+  484  clear
+  485  oc get builds -n $NS | tail -1                       # must say Complete now
+  486  oc get istag netbanking:latest -n $NS   -o jsonpath='{.image.metadata.name}{"\n"}'          # must be sha256:f38bdc75...
+  487  oc rollout restart deploy/transfer-v1 -n $NS
+  488  oc rollout status deploy/transfer-v1 -n $NS
+  489  oc exec -n $NS deploy/transfer-v1 -c transfer --   grep -c 'skipped ({r.status_code})' /opt/app-root/src/transfer.py   # must print 1
+  490  oc get deploy transfer-v1 -n $NS   -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
+  491  for p in $(oc get pods -n $NS -l app=transfer -o name); do   echo "== $p";   oc get $p -n $NS -o jsonpath='{.status.phase} {.metadata.deletionTimestamp}{"\n"}{.status.containerStatuses[?(@.name=="transfer")].imageID}{"\n"}';   oc exec -n $NS $p -c transfer -- grep -c 'skipped ({r.status_code})' /opt/app-root/src/transfer.py; done
+  492  clear
+  493  for d in web accounts transfer notification; do   oc set triggers deploy/$d-v1 -n $NS --from-image=netbanking:latest -c $d; done
+  494  oc rollout status deploy/transfer-v1 -n $NS
+  495  oc get deploy transfer-v1 -n $NS   -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'   # must end in f38bdc75...
+  496  oc exec -n $NS deploy/transfer-v1 -c transfer --   grep -c 'skipped ({r.status_code})' /opt/app-root/src/transfer.py   # must print 1
+  497  cd ~/istio-nov-2026/Day2/labs/08-circuit-breaking
+  498  chaos notification '{"delay_ms": 10000}'
+  499  for i in 1 2 3 4 5 6; do send > /dev/null & done
+  500  sleep 1
+  501  curl -s -o /dev/null $WEB/api/summary -w "balance page: HTTP %{http_code} in %{time_total}s\n"
+  502  wait
+  503  cat destination-rule-notification-pool.yaml
+  504  oc apply -n $NS -f destination-rule-notification-pool.yaml
+  505  for i in 1 2 3 4 5 6; do send & done; wait
+  506  for i in 1 2 3 4 5 6; do send > /dev/null & done
+  507  sleep 1
+  508  curl -s -o /dev/null $WEB/api/summary -w "balance page: HTTP %{http_code} in %{time_total}s\n"
+  509  wait
+  510  cat transfer-stats-patch.yaml
+  511  oc patch deploy/transfer-v1 -n $NS --type=merge --patch-file transfer-stats-patch.yaml
+  512  oc rollout status deploy/transfer-v1 -n $NS
+  513  for i in 1 2 3 4 5 6; do send > /dev/null & done; wait
+  514  oc exec -n $NS deploy/transfer-v1 -c istio-proxy -- pilot-agent request GET stats | grep 'notification.*upstream_rq_pending_overflow:'
+  515  clear
+  516  oc exec -n $NS deploy/toolbox -- curl -s http://notification:8080/admin/chaos; echo
+  517  chaos notification '{"delay_ms": 10000}'
+  518  for i in 1 2 3 4 5 6; do send > /dev/null & done; wait
+  519  oc exec -n $NS deploy/transfer-v1 -c istio-proxy --   pilot-agent request GET stats   | grep 'notification.*upstream_rq_pending_overflow:'
+  520  oc rollout status deploy/transfer-v1 -n $NS
+  521  sleep 10
+  522  for i in 1 2 3 4 5 6; do send > /dev/null & done; wait
+  523  cat transfer-stats-patch.yaml
+  524  oc patch deploy/transfer-v1 -n $NS --type=merge --patch-file transfer-stats-patch.yaml
+  525  oc rollout status deploy/transfer-v1 -n $NS
+  526  sleep 10
+  527  for i in 1 2 3 4 5 6; do send > /dev/null & done; wait
+  528  oc exec -n $NS deploy/transfer-v1 -c istio-proxy -- pilot-agent request GET stats | grep 'notification.*upstream_rq_pending_overflow:'
+  529  chaos notification '{"delay_ms": 0}'
+  530  oc delete -n $NS -f destination-rule-notification-pool.yaml
+  531  oc rollout undo deploy/transfer-v1 -n $NS
+  532  cd ~/istio-nov-2026/Day2/labs/09-fault-injection
+  533  cat virtual-service-delay-testers.yaml
+  534  oc apply -n $NS -f virtual-service-delay-testers.yaml
+  535  time send
+  536  time curl -s -X POST $WEB/api/transfer -H 'Content-Type: application/json' -H 'x-customer-tier: tester' -d '{"from":"ACC-1001","to":"ACC-1002","amount":100}'
+  537  oc apply -n $NS -f virtual-service-abort-half.yaml
+  538  for i in $(seq 10); do send; done | grep -o '"sms":"[a-z ()0-9]*"' | sort | uniq -c
+  539  oc exec -n $NS deploy/toolbox -- curl -s -X POST -w '\nHTTP %{http_code}\n' -d '{}' http://notification:8080/api/notify
+  540  oc delete -n $NS virtualservice/notification
+  541  cd ~/istio-nov-2026/Day2/labs/10-request-matching-and-load-balancing
+  542  oc apply -n $NS -f accounts-v2.yaml
+  543  oc apply -n $NS -f destination-rule.yaml
+  544  istioctl analyze -n $NS virtual-service-match.yaml
+  545  oc apply -n $NS -f virtual-service-match.yaml
+  546  oc exec -n $NS deploy/toolbox -- curl -s http://accounts:8080/api/accounts/ACC-1003; echo
+  547  oc exec -n $NS deploy/toolbox -- curl -s http://accounts:8080/api/accounts/ACC-1001; echo
+  548  oc exec -n $NS deploy/toolbox -- curl -s http://accounts:8080"/api/accounts?preview=yes" | grep -o '"version":"v[0-9]"'
+  549  oc exec -n $NS deploy/toolbox -- curl -s http://accounts:8080/api/accounts | grep -o '"version":"v[0-9]"'
+  550  for i in $(seq 20); do oc exec -n $NS deploy/toolbox -- curl -s http://accounts:8080/api/accounts | grep -o '"pod":"[^"]*"'; done | sort | uniq -c
+  551  oc apply -n $NS -f destination-rule-sticky.yaml
+  552  for tier in gold silver; do for i in $(seq 10); do oc exec -n $NS deploy/toolbox -- curl -s -H "x-customer-tier: $tier" http://accounts:8080/api/accounts | grep -o '"pod":"[^"]*"'; done | sort | uniq -c; done
+  553  oc apply -n $NS -f destination-rule-lb.yaml
+  554  oc get destinationrule accounts -n $NS -o jsonpath='{.spec.trafficPolicy}{"\n"}'
+  555  oc delete -n $NS virtualservice/accounts destinationrule/accounts
+  556  oc delete -n $NS deployment/accounts-v2
+  557  cd ~/istio-nov-2026/Day2/labs/11-blue-green-deployment
+  558  oc apply -n $NS -f destination-rule.yaml
+  559  oc apply -n $NS -f virtual-service-blue.yaml
+  560  oc apply -n $NS -f accounts-green.yaml
+  561  oc rollout status deploy/accounts-v2 -n $NS
+  562  oc get pods -n $NS -l app=accounts -L version
+  563  for i in $(seq 10); do curl -s $WEB/api/summary | grep -o '"accounts_version":"v[0-9]"'; done | sort | uniq -c
+  564  curl -s -H 'x-customer-tier: tester' $WEB/api/summary | grep -o '"accounts_version":"v[0-9]"'
+  565  diff virtual-service-blue.yaml virtual-service-green.yaml
+  566  oc apply -n $NS -f virtual-service-green.yaml
+  567  for i in $(seq 10); do curl -s $WEB/api/summary | grep -o '"accounts_version":"v[0-9]"'; done | sort | uniq -c
+  568  send
+  569  total
+  570  for i in $(seq 10); do curl -s $WEB/api/summary | grep -o '"accounts_version":"v[0-9]"'; done | sort | uniq -c
+  571  oc apply -n $NS -f virtual-service-blue.yaml
+  572  for i in $(seq 10); do curl -s $WEB/api/summary | grep -o '"accounts_version":"v[0-9]"'; done | sort | uniq -c
+  573  oc delete -n $NS virtualservice/accounts destinationrule/accounts
+  574  oc delete -n $NS deployment/accounts-v2
+  575  cd ~/istio-nov-2026/Day2/labs/12-gateway-tls-termination
+  576  DOMAIN=$(oc get ingresses.config cluster \
+  577  -o jsonpath='{.spec.domain}')
+  578  export TLS_HOST=secure-$NS.$DOMAIN
+  579  echo $TLS_HOST
+  580  openssl req -x509 -newkey rsa:2048 -nodes -days 30 -keyout tls.key -out tls.crt -subj "/CN=$TLS_HOST" -addext "subjectAltName=DNS:$TLS_HOST"
+  581  oc create secret tls netbanking-tls -n $NS --cert=tls.crt --key=tls.key
+  582  oc apply -n $NS -f gateway-deployment.yaml
+  583  oc rollout status deploy/netbanking-tls-gw -n $NS
+  584  oc get pods -n $NS -l istio=netbanking-tls-gw
+  585  sed "s/TLS_HOST/$TLS_HOST/g" gateway.yaml | oc apply -n $NS -f -
+  586  sed "s/TLS_HOST/$TLS_HOST/g" virtual-service-web.yaml | oc apply -n $NS -f -
+  587  oc create route passthrough netbanking-tls -n $NS --service=netbanking-tls-gw --port=https --hostname=$TLS_HOST
+  588  curl -s --cacert tls.crt https://$TLS_HOST/api/summary | grep -o '"total_balance":[0-9]*'
+  589  curl -sv --cacert tls.crt https://$TLS_HOST/api/summary 2>&1 | grep -E "subject:|issuer:"
+  590  total
+  591  istioctl proxy-config secret deploy/netbanking-tls-gw -n $NS
+  592  oc delete -n $NS route/netbanking-tls virtualservice/web-tls gateway/netbanking-tls secret/netbanking-tls
+  593  oc delete -n $NS -f gateway-deployment.yaml
+  594  rm -f tls.crt tls.key
+  595  cd ~/istio-nov-2026/Day2/labs/13-kubernetes-gateway-api
+  596  oc get crd gateways.gateway.networking.k8s.io
+  597  oc get gatewayclass
+  598  DOMAIN=$(oc get ingresses.config cluster \
+  599  -o jsonpath='{.spec.domain}')
+  600  export GW_HOST=gwapi-$NS.$DOMAIN
+  601  sed "s/GW_HOST/$GW_HOST/g" gateway.yaml | oc apply -n $NS -f -
+  602  oc wait --for=condition=Programmed gateway/netbanking-gw -n $NS --timeout=120s
+  603  oc get deploy,svc -n $NS | grep netbanking-gw
+  604  sed "s/GW_HOST/$GW_HOST/g" http-route.yaml | oc apply -n $NS -f -
+  605  oc get httproute web -n $NS -o jsonpath='{.status.parents[0].conditions[*].type}{"\n"}'
+  606  oc create route edge netbanking-gwapi -n $NS --service=netbanking-gw-istio --port=http --hostname=$GW_HOST
+  607  curl -s https://$GW_HOST/api/summary -k | grep -o '"total_balance":[0-9]*'
+  608  oc delete -n $NS route/netbanking-gwapi httproute/web gateway/netbanking-gw
+  609  total
+  610  oc delete -n $NS route/netbanking-gwapi httproute/web gateway/netbanking-gw
+  611  ~/istio-nov-2026/Day2/labs/14-egress-gateway
+  612  oc apply -n $NS -f telemetry-access-logs.yaml
+  613  oc apply -n $NS -f egress-gateway-deployment.yaml
+  614  oc rollout status deploy/netbanking-egress -n $NS
+  615  clear
+  616  cd ~/istio-nov-2026/Day2/labs/14-egress-gateway
+  617  oc apply -n $NS -f telemetry-access-logs.yaml
+  618  oc apply -n $NS -f egress-gateway-deployment.yaml
+  619  oc rollout status deploy/netbanking-egress -n $NS
+  620  oc exec -n $NS deploy/toolbox -- curl -s -o /dev/null -w "%{http_code}\n" https://httpbin.org/get
+  621  oc logs -n $NS deploy/netbanking-egress --since=1m | grep -c httpbin
+  622  oc apply -n $NS -f egress-gateway.yaml
+  623  oc apply -n $NS -f virtual-service-egress.yaml
+  624  sleep 5
+  625  oc exec -n $NS deploy/toolbox -- curl -s -o /dev/null -w "%{http_code}\n" https://httpbin.org/get
+  626  oc logs -n $NS deploy/netbanking-egress --since=1m | grep httpbin | tail -1
+  627  oc apply -n $NS -f service-entry-httpbin.yaml
+  628  oc apply -n $NS -f egress-gateway.yaml
+  629  oc apply -n $NS -f virtual-service-egress.yaml
+  630  sleep 5
+  631  oc exec -n $NS deploy/toolbox -- curl -s -o /dev/null -w "%{http_code}\n" https://httpbin.org/get
+  632  oc logs -n $NS deploy/netbanking-egress --since=1m | grep httpbin | tail -1
+  633  oc delete -n $NS -f virtual-service-egress.yaml
+  634  oc delete -n $NS -f egress-gateway.yaml
+  635  oc delete -n $NS -f service-entry-httpbin.yaml
+  636  oc delete -n $NS -f egress-gateway-deployment.yaml
+  637  oc delete -n $NS -f telemetry-access-logs.yaml
+  638  clear
+  639  cd ~/istio-nov-2026/Day2/labs/15-revision-tags-and-upgrades
+  640  oc get istio
+  641  oc get istiorevision
+  642  oc get istiorevisiontag 2>/dev/null
+  643  for p in $(oc get pods -n $NS -o name); do echo -n "$p "; oc get $p -n $NS -o jsonpath='{.metadata.annotations.sidecar\.istio\.io/status}' | grep -o '"revision":"[^"]*"'; done
+  644  istioctl version
+  645  istioctl proxy-status | grep $NS
+  646  oc get istio default -o yaml | grep -A4 updateStrategy
+  647  cd trainer
+  648  cat prod-stable-tag.yaml
+  649  oc apply -f prod-stable-tag.yaml
+  650  oc get istiorevisiontag
+  651  oc new-project tag-demo
+  652  oc label namespace tag-demo istio.io/rev=prod-stable
+  653  oc apply -n tag-demo -f ../../../../Day1/labs/11-sidecar-injection-internals/app.yaml
+  654  oc get pods -n tag-demo
+  655  oc get pod -n tag-demo -l app=demo -o jsonpath='{.items[0].metadata.annotations.sidecar\.istio\.io/status}' | grep -o '"revision":"[^"]*"'
+  656  oc get pods
+  657  oc delete project tag-demo
+  658  oc delete -f prod-stable-tag.yaml
+  659  cd ..
+  660  cd ~/istio-nov-2026/Day3/labs/01-strict-mtls
+  661  oc new-project $U-outsider
+  662  oc apply -n $U-outsider -f ~/istio-nov-2026/Day1/netbanking-lab/deploy/60-toolbox.yaml
+  663  oc rollout status deploy/toolbox -n $U-outsider
+  664  oc project $NS
+  665  oc exec -n $U-outsider deploy/toolbox -- curl -s http://accounts.$NS.svc:8080/api/accounts
+  666  cat peer-auth-strict.yaml
+  667  oc apply -n $NS -f peer-auth-strict.yaml
+  668  oc exec -n $U-outsider deploy/toolbox -- curl -s http://accounts.$NS.svc:8080/api/accounts
+  669  oc exec -n $NS deploy/toolbox -- curl -s http://accounts:8080/api/accounts
+  670  send
+  671  curl -s -o /dev/null -w '%{http_code}\n' $WEB/api/summary
+  672  cat peer-auth-web-permissive.yaml
+  673  oc apply -n $NS -f peer-auth-web-permissive.yaml
+  674  oc delete -n $NS -f peer-auth-web-permissive.yaml
+  675  oc delete -n $NS -f peer-auth-strict.yaml
+  676  oc delete project $U-outsider
+  677  cd ~/istio-nov-2026/Day3/labs/02-authorization-policy
+  678  cat authz-accounts.yaml
+  679  sed "s/NAMESPACE/$NS/g" authz-accounts.yaml | oc apply -n $NS -f -
+  680  oc get authorizationpolicy -n $NS
+  681  send
+  682  total
+  683  oc exec -n $NS deploy/toolbox -- curl -s -X POST -w '\nHTTP %{http_code}\n' http://accounts:8080/api/accounts/ACC-1003/credit -H 'Content-Type: application/json' -d '{"amount": 50000}'
+  684  total
+  685  oc exec -n $NS deploy/toolbox -- curl -s -w '\nHTTP %{http_code}\n' http://accounts:8080/api/accounts
+  686  chaos accounts '{"delay_ms": 0}'
+  687  oc delete -n $NS authorizationpolicy/accounts
+  688  cd ~/istio-nov-2026/Day3/labs/03-jwt-authentication
+  689  oc apply -n $NS -f request-authentication.yaml
+  690  oc apply -n $NS -f authz-web.yaml
+  691  BODY='{"from":"ACC-1001","to":"ACC-1002","amount":100}'
+  692  curl -s -X POST $WEB/api/transfer -w '\nHTTP %{http_code}\n' -H 'Content-Type: application/json' -d "$BODY"
+  693  curl -s -X POST $WEB/api/transfer -w '\nHTTP %{http_code}\n' -H "Authorization: Bearer $(cat kayal.jwt)" -H 'Content-Type: application/json' -d "$BODY"
+  694  for t in expired forged; do curl -s -X POST $WEB/api/transfer -w ' HTTP %{http_code}\n' -H "Authorization: Bearer $(cat $t.jwt)" -H 'Content-Type: application/json' -d "$BODY"; done
+  695  total
+  696  oc delete -n $NS -f authz-web.yaml
+  697  oc delete -n $NS -f request-authentication.yaml
+  698  cd ~/istio-nov-2026/Day3/labs/04-kiali-deep-dive
+  699  cat broken-virtual-service.yaml
+  700  oc apply -n $NS -f broken-virtual-service.yaml
+  701  send
+  702  oc delete -n $NS -f broken-virtual-service.yaml
+  703  send
+  704  cd ~/istio-nov-2026/Day3/labs/05-access-logs
+  705  cat telemetry-access-logs.yaml
+  706  oc apply -n $NS -f telemetry-access-logs.yaml
+  707  send
+  708  oc logs -n $NS deploy/transfer-v1 -c istio-proxy --tail=3
+  709  BAD_IP=$(oc get pods -n $NS -l app=accounts \
+  710  -o jsonpath='{.items[0].status.podIP}')
+  711  chaos $BAD_IP '{"fail_rate": 1}'
+  712  for i in $(seq 5); do send > /dev/null; done
+  713  oc logs -n $NS deploy/transfer-v1 -c istio-proxy --since=1m | grep '" 503 ' | grep -o '"[0-9.]*:8080"' | sort | uniq -c
+  714  echo "The broken pod is $BAD_IP"
+  715  chaos $BAD_IP '{"fail_rate": 0}'
+  716  oc delete -n $NS -f telemetry-access-logs.yaml
+  717  reset
+  718  cd ~/istio-nov-2026/Day3/labs/06-distributed-tracing
+  719  oc rollout restart deployment -n $NS
+  720  oc get pods -n $NS -w
+  721  for i in $(seq 5); do send; done
+  722  clear
+  723  reset
+  724  for i in $(seq 5); do send; done
+  725  oc get route -n tracing-system -o jsonpath='https://{.items[0].spec.host}{"\n"}'
+  726  clear
+  727  oc get project tracing-system
+  728  oc get tempomonolithic -n tracing-system
+  729  oc get pods -n tracing-system
+  730  oc get csv -n openshift-tempo-operator | grep -i tempo
+  731  oc get opentelemetrycollector -n istio-system
+  732  oc get istio default -o jsonpath='{.spec.values.meshConfig.extensionProviders}{"\n"}'
+  733  cd ~/istio-nov-2026 && git pull
+  734  cd Day1/openshift-istio-kiali/scripts
+  735  ./setup-tracing.sh
+  736  cd ~/istio-nov-2026/Day3/labs/06-distributed-tracing
+  737  oc get route -n tracing-system
+  738  oc rollout restart deployment -n $NS
+  739  oc get pods -n $NS -w
+  740  oc get pods -n $NS 
+  741  reset
+  742  for i in $(seq 5); do send; done
+  743  oc get route -n tracing-system -o jsonpath='https://{.items[0].spec.host}{"\n"}'
+  744  chaos notification '{"delay_ms": 3000}'
+  745  send
+  746  chaos notification '{"delay_ms": 0}'
+  747  cd ~/istio-nov-2026/Day3/labs/07-ingress-gateway
+  748  oc apply -n $NS -f gateway-deployment.yaml
+  749  oc rollout status deploy/netbanking-gateway -n $NS
+  750  oc get pods -n $NS -l istio=netbanking-gateway
+  751  DOMAIN=$(oc get ingresses.config cluster \
+  752  -o jsonpath='{.spec.domain}')
+  753  export GW_HOST=netbanking-$NS.$DOMAIN
+  754  echo $GW_HOST
+  755  sed "s/GW_HOST/$GW_HOST/g" gateway.yaml | oc apply -n $NS -f -
+  756  sed "s/GW_HOST/$GW_HOST/g" virtual-service-web.yaml | oc apply -n $NS -f -
+  757  oc expose service netbanking-gateway -n $NS --name=netbanking --hostname=$GW_HOST
+  758  curl -s -o /dev/null -w '%{http_code}\n' http://$GW_HOST/api/summary
+  759  export WEB=http://$GW_HOST
+  760  send
+  761  total
+  762  oc apply -n $NS -f ../01-strict-mtls/peer-auth-strict.yaml
+  763  total
+  764  OLD=http://$(oc get route web -n $NS -o jsonpath='{.spec.host}')
+  765  curl -s -o /dev/null -w '%{http_code}\n' $OLD/api/summary
+  766  oc delete -n $NS -f ../01-strict-mtls/peer-auth-strict.yaml
+  767  oc delete -n $NS route/netbanking virtualservice/web gateway/netbanking-gateway
+  768  oc delete -n $NS -f gateway-deployment.yaml
+  769  export WEB=http://$(oc get route web -n $NS \
+  770  -o jsonpath='{.spec.host}')
+  771  total
+  772  cd ~/istio-nov-2026/Day3/labs/08-egress-control
+  773  for h in httpbin.org example.com; do oc exec -n $NS deploy/toolbox -- curl -s -o /dev/null -w "$h %{http_code}\n" https://$h/; done
+  774  cat sidecar-registry-only.yaml
+  775  oc apply -n $NS -f sidecar-registry-only.yaml
+  776  send
+  777  cat service-entry-httpbin.yaml
+  778  oc apply -n $NS -f service-entry-httpbin.yaml
+  779  oc delete -n $NS -f service-entry-httpbin.yaml
+  780  oc delete -n $NS -f sidecar-registry-only.yaml
+  781  clear
+  782  cd ~
+  783  clar
+  784  clear
+  785  oc get projects | grep jegan
+  786  oc delete project jegan-netbanking jegna-project
+  787  oc delete project jegan-netbanking jegan-project
+  788  oc get projects
+  789  oc whoami --show-console
+  790  showmount -e
+  791  vim /etc/exports
+  792  sudo vim /etc/exports
+  793  sudo exportfs -ra
+  794  showmount -e
+  795  clear
+  796  sudo su -
+  797  ifconfig eno145
+  798  exit
+  799  cd ~
+  800  clear
+  801  ls
+  802  sudo su -
+  803  ls
+  804  sudo su -
+  805  clear
+  806  curl http://localhost:9090
+  807  curl http://127.0.0.1:9090
+  808  ifconfig en0145
+  809  ifconfig eno145
+  810  curl http://192.168.11.202:9090
+  811  clear
+  812  oc get pods
+  813  oc get pods -o wide
+  814  oc delete pod/nginx-78667dbbbb-s92gt
+  815  oc get pods -o wide
+  816  clear
+  817  set -o vi
+  818  clear
+  819  oc get pods --all-namespaces | grep dns
+  820  oc get pods --all-namespaces -o wide| grep dns
+  821  oc get daemonset -n openshift-dns
+  822  oc get svc -n openshift-dns
+  823  sudo su -
+  824  ls
+  825  sudo cp /root/openshift.txt .
+  826  ls
+  827  clear
+  828  cat openshift.txt 
+  829  sudo apt install wget gpg && wget -qO- https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft.gpg
+  830  sudo vim /etc/apt/sources.list.d/vscode.sources
+  831  sudo apt update && sudo apt install code # or code-insiders
+  832  code .
+  833  mkdir labs
+  834  cd labs/
+  835  code .
+  836  clear
+  837  ifconfig eno145
+  838  clear
+  839  cd ~
+  840  clear
+  841  kubectl version
+  842  oc version
+  843  oc get nodes
+  844  clear
+  845  oc get nodes
+  846  ls -l /home/palmeto/.kube
+  847  mkdir -p /home/palmeto/.kube
+  848  sudo cp /root/.kube/config /home/palmeto/.kube/config
+  849  clear
+  850  sudo chown palmeto:palmeto /home/palmeto/.kube
+  851  sudo chown palmeto:palmeto /home/palmeto/.kube/config
+  852  oc get nodes
+  853  ls
+  854  cat openshift.txt 
+  855  ls -l /home
+  856  ls -l /home/aanchal/
+  857  sudo ls -l /home/aanchal/
+  858  sudo ls -l /home/gunchan
+  859  sudo ls -l /home/gunchan/
+  860  sudo ls -l /home/gunjan
+  861  sudo ls -l /home/himanshi/
+  862  clear
+  863  ifconfig eno145
+  864  ls -l /home
+  865  cat openshift.txt 
+  866  oc login -u kubeadmin -p svLca-YIuun-vBRV6-r35nG https://api.ocp4.palmeto.org:6443 --insecure-skip-tls-verify=true
+  867  oc get nodes
+  868  ls -l /home
+  869  clear
+  870  cat ~/openshift.txt 
+  871  oc login -u kubeadmin -p svLca-YIuun-vBRV6-r35nG https://api.ocp4.palmeto.org:6443 --insecure-skip-tls-verify=true
+  872  oc get nodes
+  873  sudo virsh list --all
+  874  oc version
+  875  oc get nodes -o wide
+  876  clear
+  877  oc get nodes
+  878  oc describe node/master01.ocp4.palmeto.org
+  879  clear
+  880  oc get namespaces
+  881  oc get projects
+  882  clear
+  883  ls
+  884  oc delete project jegan
+  885  oc new-project jegan
+  886  oc project
+  887  oc project default
+  888  oc project
+  889  oc project jegan
+  890  clear
+  891  oc get projects
+  892  ls -l /home
+  893  clear
+  894  oc project jegan
+  895  oc get all
+  896  oc get imagestreams -n openshift | grep bitnami-nginx
+  897  oc create deployment nginx --image=image-registry.openshift-image-registry.svc:5000/openshift/bitnami-nginx:1.25 --replicas=3
+  898  oc get deployments
+  899  oc get replicasets
+  900  oc get pods
+  901  oc get pods -o wide
+  902  oc get deploy,rs,po
+  903  oc get pods -o wide
+  904  oc port-forward 9091:8080 pod/nginx-78667dbbbb-cg96x 
+  905  oc port-forward  pod/nginx-78667dbbbb-cg96x 9090:8080
+  906  clear
+  907  oc port-forward  pod/nginx-78667dbbbb-cg96x 9090:8080
+  908  set -o vi
+  909  oc create deployment hello --image=image-registry.openshift-image-registry.svc:5000/openshift/invalid-image:1.25 --replicas=3
+  910  oc get pods -w
+  911  oc get is -n openshift | grep nginx
+  912  oc create deployment testapp --image=image-registry.openshift-image-registry.svc:5000/openshift/nginx:1.20-ubi9
+  913  oc get pods -w
+  914  oc logs testapp-5794b88bb6-8q922 
+  915  oc logs pod/testapp-5794b88bb6-8q922 
+  916  oc log pod/testapp-5794b88bb6-8q922 
+  917  oc logs pod/testapp-5794b88bb6-8q922 
+  918  clear
+  919  oc get pods
+  920  oc describe pod/testapp-5794b88bb6-8q922
+  921  clear
+  922  oc get pods
+  923  oc rsh deploy/nginx --
+  924  oc rsh deploy/nginx
+  925  clear
+  926  oc get pods
+  927  oc exec -it pod/nginx-78667dbbbb-cg96x -- /bin/sh
+  928  clear
+  929  oc project
+  930  oc get pods
+  931  oc exec -it pod/nginx-78667dbbbb-cg96x -- /bin/sh
+  932  clear
+  933  oc get deploy,rs,po
+  934  oc describe deploy/nginx
+  935  oc describe rs/nginx-78667dbbbb
+  936  oc describe pod/nginx-78667dbbbb-s92gt
+  937  oc describe pod/nginx-78667dbbbb-swwcs
+  938  oc get pods
+  939  oc logs pod/nginx-78667dbbbb-cg96x
+  940  oc edit deploy/nginx
+  941  oc get pods -w
+  942  oc get pods -o wide
+  943  oc logs deploy/nginx
+  944  clear
+  945  oc project jegan
+  946  oc get deploy
+  947  oc delete deploy hello testapp
+  948  clear
+  949  oc get deploy
+  950  oc expose deploy/nginx --type=ClusterIP --port=8080
+  951  oc get services
+  952  oc get service
+  953  oc get svc
+  954  oc describe svc/nginx
+  955  oc get imagestream/hello -n openshift
+  956  oc create deploy hello --image=image-registry.openshift-image-registry.svc:5000/openshift/hello:1.0
+  957  oc get pods
+  958  oc get pods -w
+  959  oc get pods -o wide
+  960  =
+  961  oc exec -it pod/hello-fcbdc9989-67c88 -- /bin/sh
+  962  oc describe svc/nginx
+  963  oc get pods
+  964  oc scale deploy/nginx --replicas=10
+  965  oc get pods -o wide
+  966  oc get pods -o wide -w
+  967  oc describe svc/nginx
+  968  oc get deploy --show-labels
+  969  oc get rs --show-labels
+  970  oc get pods --show-labels
+  971  oc get pods -l app=nginx
+  972  oc get pods -l app=hello
+  973  oc describe deploy/nginx
+  974  oc get rs -l app=nginx
+  975  oc describe rs/nginx-78667dbbbb
+  976  oc get pods -l app=nginx,pod-template-hash=78667dbbbb
+  977  oc describe svc/nginx
+  978  oc get pods -l app=nginx -o wide
+  979  oc get endpoints
+  980  oc logs pod/nginx-78667dbbbb-znxpb
+  981  clear
+  982  oc get svc
+  983  oc delete svc/nginx
+  984  oc expose deploy/nginx --type=NodePort --port=8080
+  985  oc get svc
+  986  oc describe svc/nginx
+  987  oc get nodes -o wide
+  988  curl http://master01.ocp4.palmeto.org:31250
+  989  oc whoami --show-console
+  990  cat openshift.txt 
+  991  oc login -u kubeadmin -p svLca-YIuun-vBRV6-r35nG https://api.ocp4.palmeto.org:6443 --insecure-skip-tls-verify=true
+  992  cat openshift.txt 
+  993  sudo apt install -y apache2-utils
+  994  ab
+  995  ls
+  996  pwd
+  997  sudo su -
+  998  ls
+  999  cat openshift.txt 
+ 1000  oc login -u kubeadmin -p svLca-YIuun-vBRV6-r35nG https://api.ocp4.palmeto.org:6443 --insecure-skip-tls-verify=true
+ 1001  vim create-users.sh
+ 1002  chmod +x ./create-users.sh 
+ 1003  ./create-users.sh 14 26
+ 1004  oc login -u user14 -p 'palmeto@123' https://api.ocp4.palmeto.org:6443   # server2
+ 1005  oc login -u user15 -p 'palmeto@123' https://api.ocp4.palmeto.org:6443   # server2
+ 1006  oc login -u user16 -p 'palmeto@123' https://api.ocp4.palmeto.org:6443   # server2
+ 1007  oc login -u user17 -p 'palmeto@123' https://api.ocp4.palmeto.org:6443   # server2
+ 1008  oc login -u user18 -p 'palmeto@123' https://api.ocp4.palmeto.org:6443   # server2
+ 1009  oc login -u user19 -p 'palmeto@123' https://api.ocp4.palmeto.org:6443   # server2
+ 1010  oc login -u user20 -p 'palmeto@123' https://api.ocp4.palmeto.org:6443   # server2
+ 1011  oc login -u user21 -p 'palmeto@123' https://api.ocp4.palmeto.org:6443   # server2
+ 1012  oc login -u user22 -p 'palmeto@123' https://api.ocp4.palmeto.org:6443   # server2
+ 1013  oc login -u user23 -p 'palmeto@123' https://api.ocp4.palmeto.org:6443   # server2
+ 1014  oc login -u user24 -p 'palmeto@123' https://api.ocp4.palmeto.org:6443   # server2
+ 1015  oc login -u user25 -p 'palmeto@123' https://api.ocp4.palmeto.org:6443   # server2
+ 1016  oc login -u user26 -p 'palmeto@123' https://api.ocp4.palmeto.org:6443   # server2
+ 1017  oc auth can-i '*' '*' --all-namespaces     # should print: yes
+ 1018  oc get projects
+ 1019  oc delete project vivek vidhi aanchal                                                           Active
+ 1020  aanchal-1                                          Aanchal-1                                                                                        gunjan                                                                    gunjan1 jegan 
+ 1021  oc delete project aanchal-1 gunjan gunjan1 jegan
+ 1022  oc delete project lakshmi
+ 1023  oc get clusterversion
+ 1024  oc get csv -A | grep -i servicemesh      # make sure OSSM 2 isn't already installed
+ 1025  cat <<'EOF' | oc apply -f -
+ 1026  apiVersion: operators.coreos.com/v1alpha1
+ 1027  kind: Subscription
+ 1028  metadata:
+ 1029    name: servicemeshoperator3
+ 1030    namespace: openshift-operators
+ 1031  spec:
+ 1032    channel: stable
+ 1033    name: servicemeshoperator3
+ 1034    source: redhat-operators
+ 1035    sourceNamespace: openshift-marketplace
+ 1036    installPlanApproval: Automatic
+ 1037  EOF
+ 1038  oc get csv -n openshift-operators -w | grep servicemesh
+ 1039  oc new-project istio-cni
+ 1040  cat <<'EOF' | oc apply -f -
+ 1041  apiVersion: sailoperator.io/v1
+ 1042  kind: IstioCNI
+ 1043  metadata:
+ 1044    name: default
+ 1045  spec:
+ 1046    namespace: istio-cni
+ 1047  EOF
+ 1048  oc wait --for=condition=Ready istiocni/default --timeout=5m
+ 1049  oc get pods -n istio-cni -o wide     # one pod per node, so 6 on palmeto
+ 1050  oc get istio,istiorevision,istiocni
+ 1051  oc get pods -n istio-system          # istiod should be Running
+ 1052  oc new-project bookinfo
+ 1053  oc label namespace bookinfo istio-injection=enabled
+ 1054  oc apply -n bookinfo -f https://raw.githubusercontent.com/istio/istio/release-1.26/samples/bookinfo/platform/kube/bookinfo.yaml
+ 1055  oc get pods -n bookinfo              # each pod should show 2/2 (app + sidecar)
+ 1056  oc exec -n bookinfo deploy/ratings-v1 -c ratings --   curl -s productpage:9080/productpage | grep -o "<title>.*</title>"
+ 1057  cat <<'EOF' | oc apply -n bookinfo -f -
+ 1058  apiVersion: apps/v1
+ 1059  kind: Deployment
+ 1060  metadata:
+ 1061    name: istio-ingressgateway
+ 1062  spec:
+ 1063    selector:
+ 1064      matchLabels:
+ 1065        istio: ingressgateway
+ 1066    template:
+ 1067      metadata:
+ 1068        annotations:
+ 1069          inject.istio.io/templates: gateway
+ 1070        labels:
+ 1071          istio: ingressgateway
+ 1072          sidecar.istio.io/inject: "true"
+ 1073      spec:
+ 1074        containers:
+ 1075        - name: istio-proxy
+ 1076          image: auto
+ 1077  ---
+ 1078  apiVersion: v1
+ 1079  kind: Service
+ 1080  metadata:
+ 1081    name: istio-ingressgateway
+ 1082  spec:
+ 1083    type: ClusterIP
+ 1084    selector:
+ 1085      istio: ingressgateway
+ 1086    ports:
+ 1087    - name: http2
+ 1088      port: 80
+ 1089      targetPort: 8080
+ 1090  EOF
+ 1091  oc apply -n bookinfo -f https://raw.githubusercontent.com/istio/istio/release-1.26/samples/bookinfo/networking/bookinfo-gateway.yaml
+ 1092  oc expose service istio-ingressgateway -n bookinfo
+ 1093  oc get route istio-ingressgateway -n bookinfo
+ 1094  oc get pods -n bookinfo -l istio=ingressgateway     # should show 1/1 Running
+ 1095  curl -s -o /dev/null -w "%{http_code}\n" http://istio-ingressgateway-bookinfo.apps.ocp4.palmeto.org/productpage
+ 1096  oc get pod -n bookinfo -l istio=ingressgateway -o jsonpath='{.items[0].spec.containers[*].image}{"\n"}'
+ 1097  oc describe pod -n bookinfo -l istio=ingressgateway | tail -15
+ 1098  oc get pods -n bookinfo                   # are the Bookinfo pods 2/2?
+ 1099  oc get namespace bookinfo --show-labels
+ 1100  oc get mutatingwebhookconfiguration | grep istio
+ 1101  oc label namespace bookinfo istio-injection=enabled --overwrite
+ 1102  oc rollout restart deployment/istio-ingressgateway -n bookinfo
+ 1103  oc get pods -n bookinfo -l istio=ingressgateway -w
+ 1104  oc get istio,istiorevision,istiocni
+ 1105  oc get pods -n istio-system
+ 1106  oc get istio default -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.status}{"  "}{.message}{"\n"}{end}'
+ 1107  oc get csv -n openshift-operators | grep -i servicemesh
+ 1108  oc logs -n openshift-operators deploy/servicemesh-operator3 --tail=40
+ 1109  clear
+ 1110  oc get project istio-system || oc new-project istio-system
+ 1111  cat <<'EOF' | oc apply -f -
+ 1112  apiVersion: sailoperator.io/v1
+ 1113  kind: Istio
+ 1114  metadata:
+ 1115    name: default
+ 1116  spec:
+ 1117    namespace: istio-system
+ 1118    version: v1.31.1
+ 1119    updateStrategy:
+ 1120      type: InPlace
+ 1121  EOF
+ 1122  oc wait --for=condition=Ready istio/default --timeout=5m
+ 1123  oc get istio,istiorevision
+ 1124  oc get pods -n istio-system                       # istiod-... 1/1 Running
+ 1125  oc get mutatingwebhookconfiguration | grep istio  # istio-sidecar-injector should appear
+ 1126  oc rollout restart deployment -n bookinfo
+ 1127  oc get pods -n bookinfo -w        # app pods 2/2, gateway 1/1
+ 1128  # 1. Gateway path end to end
+ 1129  curl -s -o /dev/null -w "%{http_code}\n" http://istio-ingressgateway-bookinfo.apps.ocp4.palmeto.org/productpage
+ 1130  # expect 200
+ 1131  # 2. Kiali: is an instance running?
+ 1132  oc get kiali -A
+ 1133  oc get pods -A -l app=kiali
+ 1134  #!/bin/bash
+ 1135  set -euo pipefail
+ 1136  echo "== 1. User workload monitoring =="
+ 1137  if oc get configmap cluster-monitoring-config -n openshift-monitoring >/dev/null 2>&1; then   if oc get configmap cluster-monitoring-config -n openshift-monitoring -o jsonpath='{.data.config\.yaml}' | grep -q 'enableUserWorkload: true'; then     echo "Already enabled.";   else     echo "ConfigMap exists without enableUserWorkload. Add 'enableUserWorkload: true' with:";     echo "  oc edit configmap cluster-monitoring-config -n openshift-monitoring";     exit 1;   fi; else
+ 1138    cat <<'EOF' | oc apply -f -
+ 1139  apiVersion: v1
+ 1140  kind: ConfigMap
+ 1141  metadata:
+ 1142    name: cluster-monitoring-config
+ 1143    namespace: openshift-monitoring
+ 1144  data:
+ 1145    config.yaml: |
+ 1146      enableUserWorkload: true
+ 1147  EOF
+ 1148   fi
+ 1149  echo "== 2. ServiceMonitor for istiod =="
+ 1150  cat <<'EOF' | oc apply -f -
+ 1151  apiVersion: monitoring.coreos.com/v1
+ 1152  kind: ServiceMonitor
+ 1153  metadata:
+ 1154    name: istiod-monitor
+ 1155    namespace: istio-system
+ 1156  spec:
+ 1157    targetLabels:
+ 1158    - app
+ 1159    selector:
+ 1160      matchLabels:
+ 1161        istio: pilot
+ 1162    endpoints:
+ 1163    - port:
+ 1164  vim setup-kiali.sh
+ 1165  chmod +x setup-kiali.sh
+ 1166  ./setup-kiali.sh
+ 1167  while true; do curl -s -o /dev/null http://istio-ingressgateway-bookinfo.apps.ocp4.palmeto.org/productpage; sleep 1; done
+ 1168  curl http://localhost:9090
+ 1169  sudo su
+ 1170  sudo vim /etc/exports
+ 1171  sudo exportfs -ra
+ 1172  showmount -e
+ 1173  exit
+ 1174  ls -l /home
+ 1175  exit
+ 1176  ls -l /home
+ 1177  oc get projects
+ 1178  oc adm policy add-roles-to-user edit shyam -n shyam 
+ 1179  oc adm policy add-role-to-user edit shyam -n shyam 
+ 1180  oc get projects | grep dha
+ 1181  oc adm policy add-role-to-user edit dhasthagir -n dhastha 
+ 1182  cat openshift.txt 
+ 1183  oc login -u dhasthagir -p palmeto@123 https://api.ocp4.palmeto.org:6443 --insecure-skip-tls-verify=true
+ 1184  oc get nodes
+ 1185  exit
+ 1186  vim palmeto-users.htpasswd 
+ 1187  oc create secret generic htpass-secret --from-file=htpasswd=users.htpasswd --dry-run=client -o yaml -n openshift-config | oc replace -f -
+ 1188  oc create secret generic htpass-secret --from-file=htpasswd=palmeto-users.htpasswd --dry-run=client -o yaml -n openshift-config | oc replace -f -
+ 1189  ls
+ 1190  cat openshift.txt 
+ 1191  oc login -u jegan -p palmeto@123 https://api.ocp4.palmeto.org:6443 --insecure-skip-tls-verify=true
+ 1192  ls
+ 1193  ifconfig eno145
+ 1194  vim palmeto-users.htpasswd 
+ 1195  oc get groups
+ 1196  oc get group palmeto-admins 
+ 1197  oc adm groups remove-users palmeto-admins user14 user15 user16 user17 user18 user19 user20 user21 user22 user23 user24 user25 user26
+ 1198  oc auth can-i get nodes --as=user14
+ 1199  oc auth can-i get nodes --as=jegan
+ 1200  oc whoami
+ 1201  oc get nodes
+ 1202  ls -l /home
+ 1203  exit
+ 1204  echo root@123 | base64 -n
+ 1205  echo root@123 | base64 
+ 1206  echo root | base64 
+ 1207  echo cm9vdEAxMK | base64 -d 
+ 1208  echo cm9vdEAxMK | base64 
+ 1209  #echo cm9vdEAxMjMK | base64 
+ 1210  baset4
+ 1211  baset64
+ 1212  baset64 --help
+ 1213  base64 --help
+ 1214  #echo cm9vdEAxMjMK | base64 -d
+ 1215  echo cm9vdEAxMjMK | base64 -d
+ 1216  clear
+ 1217  ls
+ 1218  cd ~
+ 1219  clear
+ 1220  git clone https://github.com/tektutor/spring-ms.git
+ 1221  cd spring-ms/
+ 1222  ls
+ 1223  vim Dockerfile 
+ 1224  ls
+ 1225  docker build -t tektutor/hello:5.0 .
+ 1226  docker images 
+ 1227  docker rmi hello-world:latest 
+ 1228  docker images 
+ 1229  clear
+ 1230  cd ..
+ 1231  clear
+ 1232  oc project dhastha
+ 1233  oc get pods
+ 1234  oc get pv
+ 1235  oc edit pv/mysql-pv-dhastha
+ 1236  oc get pv -w
+ 1237  oc get pods
+ 1238  oc get pods -w
+ 1239  oc delete project dhastha
+ 1240  ls
+ 1241  cd labs/
+ 1242  ls
+ 1243  cd ..
+ 1244  ls
+ 1245  rm -rf istio-nov-2026/
+ 1246  clear
+ 1247  ls
+ 1248  mkdir vault2secrets
+ 1249  cd vault2secrets/
+ 1250  vim vault.yml
+ 1251  oc apply -f vault.yml 
+ 1252  oc get pods -n external-secrets
+ 1253  oc get pods -n external-secrets -w
+ 1254  oc api-resources | grep -i externalsecrets
+ 1255  oc get pods -n external-secrets -w
+ 1256  clear
+ 1257  helm repo add hashicorp https://helm.releases.hashicorp.com
+ 1258  helm repo update
+ 1259  helm install vault hashicorp/vault   --namespace vault --create-namespace   --set global.openshift=true   --set server.dev.enabled=true   --set server.route.enabled=true   --set server.route.host=""   --set server.image.repository=public.ecr.aws/hashicorp/vault   --set injector.enabled=false
+ 1260  curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4
+ 1261  chmod 700 get_helm.sh
+ 1262  ./get_helm.sh
+ 1263  clear
+ 1264  helm repo add hashicorp https://helm.releases.hashicorp.com
+ 1265  helm repo update
+ 1266  helm install vault hashicorp/vault   --namespace vault --create-namespace   --set global.openshift=true   --set server.dev.enabled=true   --set server.route.enabled=true   --set server.route.host=""   --set server.image.repository=public.ecr.aws/hashicorp/vault   --set injector.enabled=false
+ 1267  helm list
+ 1268  oc get pods -n vault -w
+ 1269  oc get svc -n vault
+ 1270  kubectl get svc
+ 1271  kubectl get svc -n vault
+ 1272  kubectl get route -n vault
+ 1273  # Fix our route
+ 1274  oc patch route vault -n vault --type=merge   -p '{"spec":{"tls":{"termination":"edge","insecureEdgeTerminationPolicy":"Redirect"}}}'
+ 1275  oc describe svc/ault -n vault
+ 1276  oc describe svc/vault -n vault
+ 1277  oc project
+ 1278  oc get po -n vault
+ 1279  oc exec -n vault vault-0 -- sh -c '
+export VAULT_TOKEN=root
+
+vault kv put secret/shop/db username=shopuser password="S3cr3t!2026"
+
+vault policy write shop-read - <<EOF
+path "secret/data/shop/*" {
+  capabilities = ["read"]
+}
+EOF
+
+vault auth enable -path=ocp kubernetes
+
+vault write auth/ocp/config \
+    kubernetes_host="https://kubernetes.default.svc:443"
+
+vault write auth/ocp/role/shop-app \
+    bound_service_account_names=shop-eso \
+    bound_service_account_namespaces=shop \
+    audience=vault \
+    policies=shop-read \
+    ttl=20m
+'
+ 1280  oc get secret -n vault
+ 1281  oc exec -n vault vault-0 -- sh
+ 1282  oc exec -n vault pod/vault-0 -- sh
+ 1283  oc get deploy -n vault
+ 1284  oc get all -n vault
+ 1285  oc rsh sfs/vault -n vault
+ 1286  oc rsh statefulset/vault -n vault
+ 1287  oc rsh statefulset.apps/vault -n vault
+ 1288  clear
+ 1289  oc get secret -n shop
+ 1290  oc get secretstore -n shop
+ 1291  oc get externalsecret -n shop
+ 1292  oc get sa shop-eso -n shop
+ 1293  oc get shop-db-credentials
+ 1294  oc get secret shop-db-credentials --all-namespaces
+ 1295  oc get secretstore vault-store -n shop
+ 1296  cd ~/openshift-30nov-2026/
+ 1297  git pull
+ 1298  cd Day4/vault-to-secrets/
+ 1299  ls
+ 1300  git pull
+ 1301  ls
+ 1302  oc apply -f vault-2-secret.yml 
+ 1303  oc get secretstore,externalsecret -n shop
+ 1304  oc get secret shop-db-credentials -n shop
+ 1305  oc extract secret/shop-db-credntials -n shop --to=-
+ 1306  oc extract secret/shop-db-credentials -n shop --to=-
+ 1307  ls
+ 1308  vim externalsecretsconfig.yaml 
+ 1309  ls
+ 1310  vim vault-2-secret.yml 
+ 1311  ls
+ 1312  oc get is/bitnami-nginx -n openshift
+ 1313  clear
+ 1314  cd ~
+ 1315  clear
+ 1316  oc delete project jegan
+ 1317  oc new-project jegan
+ 1318  oc create deployment web --image=image-registry.openshift-image-registry.svc:5000/openshift/bitnami-nginx:1.25 --port=8080
+ 1319  oc expose deployment web --port=8080
+ 1320  oc get deploy
+ 1321  oc get svc
+ 1322  oc run frontend --image=registry.access.redhat.com/ubi9/ubi-minimal   --labels=app=frontend -- sleep infinity
+ 1323  oc run other --image=registry.access.redhat.com/ubi9/ubi-minimal   --labels=app=other -- sleep infinity
+ 1324  oc get pods
+ 1325  oc get pods -w
+ 1326  oc get pods
+ 1327  oc exec frontend --curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web:8080
+ 1328  oc exec frontend -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web:8080
+ 1329  oc exec other    --curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web:8080
+ 1330  oc exec other    -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web:8080
+ 1331  clear
+ 1332  ls
+ 1333  vim network-policy.yml
+ 1334  oc project
+ 1335  oc get all
+ 1336  oc apply -f network-policy.yml 
+ 1337  vim network-policy.yml +9
+ 1338  oc apply -f network-policy.yml 
+ 1339  vim network-policy.yml +9
+ 1340  vim network-policy.yml 
+ 1341  oc apply -f network-policy.yml 
+ 1342  clear
+ 1343  oc exec frontend -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web:8080 # 200
+ 1344  oc exec other    -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web:8080 # 000 should timeout after 3 seconds
+ 1345  vim network-policy.yml 
+ 1346  clar
+ 1347  clear
+ 1348  oc project
+ 1349  oc run admin --image=registry.access.redhat.com/ubi9/ubi-minimal   --labels=app=admin -n jegan -- sleep infinity
+ 1350  oc new-project jegan-qa
+ 1351  oc run tester --image=registry.access.redhat.com/ubi9/ubi-minimal   -- labels=app=tester -n jegan-qa -- sleep infinity
+ 1352  oc run intruder --image=registry.access.redhat.com/ubi9/ubi-minimal    -- labels=app=intruder -n jegan-qa -- sleep infinity
+ 1353  oc project jegan
+ 1354  oc delete networkpolicy allow-frontend-to-web
+ 1355  clear
+ 1356  cat > multi-rule-policy.yml <<'EOF'
+# Ingress for web: two rules, combined with OR
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web-ingress-rules
+  namespace: jegan
+spec:
+  podSelector:
+    matchLabels:
+      app: web
+  policyTypes:
+  - Ingress
+  ingress:
+  # Rule 1: frontend OR admin pods in this project, port 8080
+  - from:
+    - podSelector:
+        matchLabels:
+          app: frontend
+    - podSelector:
+        matchLabels:
+           app: admin
+    ports:
+    - protocol: TCP
+      port: 8080
+  # Rule 2: only tester pods in the jegan-qa project (AND)
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: jegan-qa
+        podSelector:
+          app: tester
+    ports:
+    - protocol: TCP
+      port: 8080
+---
+# Egress for frontend: it may reach web and DNS only
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: frontend-egress-rules
+  namespace: jegan
+spec:
+  podSelector:
+    matchLabels:
+      app: frontend
+  policyTypes:
+  - Egress
+  # Rule 1: web pods on 8080
+  - to:
+    - podSelector:
+        matchLabels:
+          app: web
+    ports:
+    - protocol: TCP
+      port: 8080
+  # Rule 2: Cluster DNS
+  - to:
+    - namespaceSelector:
+       matchLabels:
+         kubernetes.io/metadata.name: openshift-dns
+    port:
+    - protocol: UDP
+      port: 5353
+    - protocol: TCP
+      port: 5353
+EOF
+
+ 1357  vim multi-rule-policy.yml 
+ 1358  oc apply --dry-run=client -f multi-rule-policy.yml
+ 1359  oc apply -f multi-rule-policy.yml
+ 1360  oc delete -f multi-rule-policy.yml 
+ 1361  clear
+ 1362  rm multi-rule-policy.yml 
+ 1363  clear
+ 1364  cat > multi-rule-policy.yml <<'EOF'
+# Ingress for web: two rules, combined with OR
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web-ingress-rules
+  namespace: jegan
+spec:
+  podSelector:
+    matchLabels:
+      app: web
+  policyTypes:
+  - Ingress
+  ingress:
+  # Rule 1: frontend OR admin pods in this project, port 8080
+  - from:
+    - podSelector:
+        matchLabels:
+          app: frontend
+    - podSelector:
+        matchLabels:
+           app: admin
+    ports:
+    - protocol: TCP
+      port: 8080
+  # Rule 2: only tester pods in the jegan-qa project (AND)
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: jegan-qa
+        podSelector:
+          app: tester
+    ports:
+    - protocol: TCP
+      port: 8080
+---
+# Egress for frontend: it may reach web and DNS only
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: frontend-egress-rules
+  namespace: jegan
+spec:
+  podSelector:
+    matchLabels:
+      app: frontend
+  policyTypes:
+  - Egress
+  egress:
+  # Rule 1: web pods on 8080
+  - to:
+    - podSelector:
+        matchLabels:
+          app: web
+    ports:
+    - protocol: TCP
+      port: 8080
+  # Rule 2: Cluster DNS
+  - to:
+    - namespaceSelector:
+       matchLabels:
+         kubernetes.io/metadata.name: openshift-dns
+    port:
+    - protocol: UDP
+      port: 5353
+    - protocol: TCP
+      port: 5353
+EOF
+
+ 1365  clear
+ 1366  oc apply --dry-run=client -f multi-rule-policy.yml
+ 1367  oc apply -f multi-rule-policy.yml
+ 1368  #URL=http://web.jegan.svc:8080
+ 1369  oc project
+ 1370  oc get svc
+ 1371  URL=http://web.jegan.svc:8080
+ 1372  T='-s -o /dev/null -w %{http_code}\n -m 3'
+ 1373  oc get pods
+ 1374  oc exec -n jegan frontend    -- curl $T $URL # 200 (rule 1)
+ 1375  oc exec -n jegan admin       -- curl $T $URL # 200 (rule 1)
+ 1376  oc exec -n jegan other       -- curl $T $URL # 000 (no rule)
+ 1377  oc exec -n jegan-qa tester   -- curl $T $URL # 200 (rule 2)
+ 1378  oc project jegan-qa
+ 1379  oc get pods
+ 1380  oc describe pod/tester
+ 1381  clear
+ 1382  oc get all
+ 1383  oc delete pod intruder tester
+ 1384  clear
+ 1385  oc run tester --image=registry.access.redhat.com/ubi9/ubi-minimal   --labels=app=tester -n jegan-qa -- sleep infinity
+ 1386  oc run intruder --image=registry.access.redhat.com/ubi9/ubi-minimal    --labels=app=intruder -n jegan-qa -- sleep infinity
+ 1387  oc get pods
+ 1388  oc get pods -w
+ 1389  oc project jegan
+ 1390  oc exec -n jegan-qa tester   -- curl $T $URL # 200 (rule 2)
+ 1391  oc exec -n jegan-qa intruder -- curl $T $URL # 000 ( correct project, wrong label )
+ 1392  oc exec -n jegan  frontend   -- curl $T https://www.redhat.com  # 000 (egress blocked)
+ 1393  vim multi-rule-policy.yml 
+ 1394  oc apply -f multi-rule-policy.yml 
+ 1395  oc project
+ 1396  oc exec -n jegan-qa intruder -- curl $T $URL # 000 ( correct project, wrong label )
+ 1397* clear
+ 1398  oc apply -f multi-rule-policy.yml 
+ 1399  oc exec -n jegan-qa intruder -- curl $T $URL # 000 ( correct project, wrong label )
+ 1400  oc delete -f multi-rule-policy.yml 
+ 1401  oc exec -n jegan-qa intruder -- curl $T $URL # 000 ( correct project, wrong label )
+ 1402  oc apply -f multi-rule-policy.yml 
+ 1403  oc exec -n jegan  frontend   -- curl $T https://www.redhat.com  # 000 (egress blocked)
+ 1404  oc exec -n jegan-qa intruder -- curl $T $URL # 000 ( correct project, wrong label )
+ 1405  vim multi-rule-policy.yml 
+ 1406  oc get networkpolicy -n jegan
+ 1407  oc describe networkpolicy web-ingress-rules -n jegan
+ 1408  vim multi-rule-policy.yml 
+ 1409  oc describe networkpolicy web-ingress-rules -n jegan
+ 1410  oc apply -f multi-rule-policy.yml 
+ 1411  oc describe networkpolicy web-ingress-rules -n jegan
+ 1412  oc exec -n jegan-qa intruder -- curl $T $URL # 000 ( correct project, wrong label )
+ 1413  clear
+ 1414  oc exec -n jegan-qa intruder -- curl $T $URL # 000 ( correct project, wrong label )
+ 1415  cat > allow-all.yml <<'EOF'
+# Allow all incoming traffic to every pod in the project
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-all-ingress
+  namespace: jegan
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  ingress:
+  - {}
+---
+# Allow all outgoing traffic from every pod in the project
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-all-egress
+  namespace: jegan
+spec:
+  podSelector: {}
+  policyTypes:
+  - Egress
+  egress:
+  - {}
+EOF
+
+ 1416  oc apply --validate=strict -f allow-all.yml
+ 1417  oc exec -n jegan other -- curl -s -o /dev/null -w "%{httpd_code}\n" -m 3 http://web.jegan.svc:8080 #200
+ 1418  oc exec -n jegan-qa intruder -- curl -s -o /dev/null -w "%{httpd_code}\n" -m 3 http://web.jegan.svc:8080 # 200
+ 1419  oc exec -n jegan frontend -- curl -s -o /dev/null -w "%{httpd_code}\n" -m 3 http://web.jegan.svc:8080 # 200 or 301
+ 1420  clear
+ 1421  oc apply --validate=strict -f allow-all.yml
+ 1422  oc exec -n jegan other -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web.jegan.svc:8080 #200
+ 1423  oc exec -n jegan-qa intruder -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web.jegan.svc:8080 # 200
+ 1424  oc exec -n jegan frontend -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web.jegan.svc:8080 # 200 or 301
+ 1425  cat > allow-from-specific-namespace.yml <<'EOF'
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-from-jegan-qa
+  namespace: jegan
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: jegan-qa
+EOF
+
+ 1426  oc apply --validate=strict -f allow-from-specific-namespace.yml
+ 1427  oc new-project jegan-dev
+ 1428  oc run outsider --image=registry.access.redhat.com/ubi9/ubi-minimal   -n jegan-dev -- sleep infinity
+ 1429  oc project jegan
+ 1430  U=http://web.jegan.svc:8080
+ 1431  oc exec -n jegan-qa tester -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 $U # 200
+ 1432  oc exec -n jegan-qa intruder -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 $U # 200
+ 1433  oc exec -n jegan-dev outsider -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 $U # 000
+ 1434  oc project jegan-dev
+ 1435  oc get all
+ 1436  cd ..
+ 1437  oc exec -n jegan-dev outsider -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 $U # 000
+ 1438  oc apply --validate=strict -f allow-from-specific-namespace.yml
+ 1439  cd ~
+ 1440  ls
+ 1441  cat > allow-from-specific-namespace.yml <<'EOF'
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-from-jegan-qa
+  namespace: jegan
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: jegan-qa
+EOF
+
+ 1442  oc apply --validate=strict -f allow-from-specific-namespace.yml
+ 1443  oc exec -n jegan-dev outsider -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 $U # 000
+ 1444  oc get networkpolicy
+ 1445  oc get networkpolicy -n jegan
+ 1446  oc delete networkpolicy allow-all-ingress allow-all-egress -n jegan
+ 1447  oc project jegan
+ 1448  oc apply --validate=strict -f allow-from-specific-namespace.yml
+ 1449  oc get networkpolicy
+ 1450  oc exec -n jegan-dev outsider -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 $U # 000
+ 1451  clear
+ 1452  oc get pods --all-namespaces | grep master01
+ 1453  clear
+ 1454  oc get pods --all-namespaces -o wide| grep master01
+ 1455  clear
+ 1456  oc get pods --all-namespaces -o wide| grep master01
+ 1457  clear
+ 1458  oc get pods -o wide| grep master01
+ 1459  oc get pods
+ 1460  oc get deploy
+ 1461  oc scale deploy/web --replicas=20
+ 1462  oc get pods -o wide
+ 1463  oc get pods -o wide | grep master01
+ 1464  oc get pods -o wide | grep master02
+ 1465  oc get pods -o wide | grep master03
+ 1466  clear
+ 1467  oc get network.config/cluster -o jsonpath='{.status.networkType}{"\n"}'
+ 1468  history
