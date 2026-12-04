@@ -22,3 +22,14 @@ oc login -u kubeadmin -p svLca-YIuun-vBRV6-r35nG https://api.ocp4.palmeto.org:64
 
 oc get nodes
 ```
+
+## Post Assessment Link
+<pre>
+https://forms.cloud.microsoft/r/birW952eHJ
+</pre>
+ 
+
+## Feedback Link
+<pre>
+https://forms.cloud.microsoft/r/GNiwt2cy3y
+</pre>
