@@ -20,8 +20,8 @@ oc run other --image=registry.access.redhat.com/ubi9/ubi-minimal \
 
 Let's test before adding any network policy ( both frontend pod and other pod should be able to access web application )
 ```
-oc exec frontend --curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web:8080
-oc exec other    --curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web:8080
+oc exec frontend -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web:8080
+oc exec other    -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web:8080
 ```
 
 Let's apply network policy to block all incoming traffic to every prod in the project ( network-policy.yml )
