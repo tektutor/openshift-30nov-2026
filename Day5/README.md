@@ -91,9 +91,9 @@ oc run admin --image=registry.access.redhat.com/ubi9/ubi-minimal \
 
 oc new-project jegan-qa
 oc run tester --image=registry.access.redhat.com/ubi9/ubi-minimal \
-  -- labels=app=tester -n jegan-qa -- sleep infinity
+  --labels=app=tester -n jegan-qa -- sleep infinity
 oc run intruder --image=registry.access.redhat.com/ubi9/ubi-minimal \
-   -- labels=app=intruder -n jegan-qa -- sleep infinity
+   --labels=app=intruder -n jegan-qa -- sleep infinity
 
 
 oc project jegan
