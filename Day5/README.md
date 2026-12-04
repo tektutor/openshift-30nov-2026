@@ -65,7 +65,7 @@ metadata:
   namespace: jegan
 spec:
   podSelector: {}
-  ingress
+  ingress:
   - from:
     - namespaceSelector:
         matchLabels:
