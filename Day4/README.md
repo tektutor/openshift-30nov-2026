@@ -1,1 +1,51 @@
 # Day 4
+
+## Info - Openshift S2I
+<pre>
+- In Kubernetes, to deploy an application we need a Container Image that has our application bundled with all its dependencies
+- In Openshift, we can deploy application using Container image just like Kubernetes
+- Openshift also supports deploying application from source code, this feature is called S2I ( Source to Image )
+- Source 2 Image supports many strategies
+  - Docker
+  - Source
+  - Custom
+</pre>
+
+## Info - Openshift S2I Source Strategy
+<pre>
+- We can provide a github repo url that has some application source code
+  - it can be a Dot Net application
+  - it can be a Java Spring-Boot or Quarkus application
+  - it can be C/C++ application
+  - it can be a Python, Golang, PHP, etc.,
+  - apart from providing the application source, we need to suggest a Docker Image that has
+    the compiler/interpreter, frameworks, dependent libraries, build tool to compile our application into an executable binary
+  - based on these inputs, Openshift will create a Pod Container with the Container Image we suggested
+    - within that container, Openshift will clone the source code repository
+    - it then builds the application source into a respective application binary
+    - using that application binary, it will create a Custom Container Image
+    - the custom container image that has your application + dependencies will be pushed into Openshift's Internal Registry
+    - It then deploys your application using the Custom Docker Image that was pushed into Openshift's Internal Registery
+    - It also creates a service of your application deployment
+    - You may to create a Route manually to access the application
+</pre>
+
+## Lab - Deploying a Java SpringBoot application using S2I docker strategy
+```
+oc delete project/jegan
+oc new-project jegan
+oc new-app --name=spring-microservice https://github.com/tektutor/spring-ms.git --strategy=docker
+
+oc expose svc/spring-microservice
+
+oc logs -f bc/spring-microservice
+
+oc get pods
+oc get route
+curl http://spring-ms-jegan.apps.ocp4.palmeto.org
+```
+
+## Info - Try to deploy this DotNet application
+<pre>
+https://piotrminkowski.com/2025/11/17/running-net-apps-on-openshift/
+</pre>
