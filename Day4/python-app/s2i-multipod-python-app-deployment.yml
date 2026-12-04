@@ -138,6 +138,23 @@ spec:
             configMapKeyRef:
               name: training-configs
               key: db_name
+        lifecyle:
+          postStart:
+            exec:
+              command:
+              - /bin/bash
+              - -c
+              - |
+                for i in $(seq 1 90); do
+                  if mariadb -h 127.0.0.1 -u "$MARIADB_ROOT_USER" -p"$MARIADB_ROOT_PASSWORD " -e "SELECT 1" > /dev/null 2>&1; then
+                    bash /docker-entrypoint-initdb.d/01-create-trainings.sh > /tmp/poststart.log 2>&1 
+                    exit 0
+                  fi
+                  sleep 2
+                done
+                echo "MariaDB not reachable after 180 seconds" > /tmp/poststart.log 
+                exit 0
+
         readinessProbe:
           tcpSocket:
             port: 3306
