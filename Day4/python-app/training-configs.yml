@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: training-configs
+data:
+  db_service_name: "mysql"
+  db_name: "trainings"
