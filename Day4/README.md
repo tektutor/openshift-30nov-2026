@@ -49,3 +49,35 @@ curl http://spring-ms-jegan.apps.ocp4.palmeto.org
 <pre>
 https://piotrminkowski.com/2025/11/17/running-net-apps-on-openshift/
 </pre>
+
+
+## Lab - Deploy our custom multi-pod python training application
+```
+oc delete project jegan
+oc new-project jegan
+cd ~/openshift-30nov-2026
+git pull
+cd Day4/python-app
+oc apply -f s2i-multipod-python-app-deployment.yml
+oc start-build training --from-dir=. --follow
+oc logs -f bc/training
+
+oc get pods
+oc rsh deploy/mysql
+
+# When it prompts for password type root@123
+mysql -u root -p
+SHOW DATABASES;
+USE tektutor;
+CREATE TABLE trainings ( id INT NOT NULL, name VARCHAR(300) NOT NULL, PRIMARY KEY(id) );
+INSERT INTO trainings ( 1, "Golang Microservices" );
+INSERT INTO trainings ( 2, "Advanced Istio Service Mesh with Microservices" );
+SELECT * FROM trainings;
+exit
+exit
+
+oc get route
+
+# Replace the below url with your route url
+curl -k https://training-jegan.apps.ocp4.palmeto.org
+```
