@@ -109,3 +109,29 @@ oc get ingresses.config.openshift.io cluster -o jsonpath='{.spec.domain}'
      - Nginx
      - F5
 </pre>
+
+
+## Lab - Ingress
+```
+cd ~/openshift-30nov-2026
+git pull
+cd Day4/ingress
+oc delete project jegan
+oc new-project jegan
+oc apply -f nginx-deploy.yml
+oc apply -f hello-deploy.yml
+oc apply -f nginx-svc.yml
+oc apply -f hello-svc.yml
+oc apply -f ingress.yml
+
+oc describe svc/nginx
+oc describe svc/hello
+
+oc get pods
+
+oc get ingress
+oc describe ingress/tektutor
+
+curl http://tektutor.apps.ocp4.palmeto.org/nginx
+curl http://tektutor.apps.ocp4.palmeto.org/hello
+```
