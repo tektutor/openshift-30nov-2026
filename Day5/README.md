@@ -232,3 +232,40 @@ oc exec -n jegan other -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://w
 oc exec -n jegan-qa intruder -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web.jegan.svc:8080 # 200
 oc exec -n jegan frontend -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 http://web.jegan.svc:8080 # 200 or 301
 ```
+
+## Lab - Allow traffic from one namespace
+```
+cat > allow-from-specific-namespace.yml <<'EOF'
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-from-jegan-qa
+  namespace: jegan
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: jegan-qa
+EOF
+```
+
+Apply and test it
+```
+oc apply --validate=strict -f allow-from-specific-namespace.yml
+
+oc new-project jegan-dev
+oc run outsider --image=registry.access.redhat.com/ubi9/ubi-minimal \
+  -n jegan-dev -- sleep infinity
+oc project jegan
+
+U=http://web.jegan.svc:8080
+oc exec -n jegan-qa tester -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 $U # 200
+oc exec -n jegan-qa intruder -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 $U # 200
+oc exec -n jegan-dev outsider -- curl -s -o /dev/null -w "%{http_code}\n" -m 3 $U # 000
+
+```
+
