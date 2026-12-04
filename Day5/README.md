@@ -150,6 +150,7 @@ spec:
       app: frontend
   policyTypes:
   - Egress
+  egress:
   # Rule 1: web pods on 8080
   - to:
     - podSelector:
